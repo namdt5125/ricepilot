@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-10T19:12:57.038Z",
+  "checked_at": "2026-12-10T19:20:04.179Z",
   "deadline": "2027-01-11T00:15:00+07:00",
   "additional_cash_spent_cents": 0,
   "actual_received_cents": 0,
@@ -8,12 +8,12 @@
   "contribution": {
     "state": "open",
     "head": "5fe3567a89034796ba878e9625ad2a219c4d9258",
-    "checked_at": "2026-12-10T19:12:57.038Z"
+    "checked_at": "2026-12-10T19:20:04.179Z"
   },
   "challenge": {
     "state": "open",
     "head": "6a9bac2134d48a2c2b7ebb7c14275b1c8d75ad60",
-    "checked_at": "2026-12-10T19:12:57.038Z"
+    "checked_at": "2026-12-10T19:20:04.179Z"
   },
   "tasks": [
     {
