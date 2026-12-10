@@ -54,6 +54,10 @@ node sdk/local-test.mjs controller.js --rules s3 --seeds 20 --vs brawler,holder,
 Only `controller.js` is uploaded to the arena. Actual bounty eligibility needs
 100 ranked sets and a ladder rating above `house-starter`; local tests do not
 satisfy that requirement. Results and approval are not guaranteed.
+The [rating method](https://api.battle.training/docs/skill.md) orders the ladder
+by `score = rating - 2 × rd`, a lower confidence bound. The watcher waits until
+both the rating and that ladder score exceed the starter's, so an uncertain
+rating after a handful of sets cannot trigger a premature claim.
 
 Arena simulator and rules are provided by battle.training, operated by Euler's
 Identity, LLC. This project is an independent entry.

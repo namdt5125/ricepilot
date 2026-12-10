@@ -60,6 +60,8 @@ export function botEvidence(profile, starter) {
   const active = p => p?.versions?.find(v => v.active && v.smoke_ok);
   const ours = active(profile), theirs = active(starter);
   const sets = (profile?.versions || []).reduce((sum, v) => sum + cents(v.games), 0);
+  // The public ladder orders by score = rating - 2*rd, its confidence bound.
+  // Keep both fields above the baseline so "above on the ladder" is evidenced.
   return { sets, ours, theirs, eligible: Boolean(ours && theirs && sets >= 100
     && Number.isFinite(ours.rating) && Number.isFinite(theirs.rating) && ours.rating > theirs.rating
     && Number.isFinite(ours.score) && Number.isFinite(theirs.score) && ours.score > theirs.score) };
