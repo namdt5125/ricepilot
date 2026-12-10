@@ -1,0 +1,12 @@
+research/
+state/
+logs/
+sdk/
+.design/
+*.key
+*.secret
+.env*
+__pycache__/
+monitor.py
+operations.json
+monthly-job.sh

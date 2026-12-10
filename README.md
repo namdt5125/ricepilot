@@ -1,0 +1,59 @@
+# RicePilot
+
+An original JavaScript controller for [battle.training](https://battle.training/).
+
+**Live bot:** [ricepilot-zc](https://battle.training/bots/ricepilot-zc)
+
+**Bounty disclosure:** This repository is being prepared for the battle.training
+bot bounty advertised on [promotedby.ai](https://promotedby.ai/opportunities/battle-training-b13h).
+The brief offers 15 credits; at its documented conversion of $0.10 per credit,
+our planned request is $1.50. Payment requires advertiser approval. This is a
+paid-bounty submission, and no payment has been received at publication.
+
+## Strategy
+
+RicePilot drafts four APCs, whose capture multiplier rewards controlling ground.
+It builds one four-connected breadth-first distance field per objective during
+initialization. Each hull chooses an objective by marginal weight, route distance,
+current occupancy, and how many teammates have already chosen it. This separates
+the squad across objectives while retaining defenders already in position.
+
+Movement samples sixteen headings against the distance field, rejects short
+paths through impassable terrain, and penalizes friendly congestion. Gun orders
+use that hull's visible contacts and estimate motion during projectile flight.
+There are no model calls, network calls, paid dependencies, or copied starter
+controller code in `controller.js`.
+
+## Observed validation, 2026-12-11
+
+Official local simulator, Season 3 `s3.0.0`, twenty seeds per opponent, both sides:
+
+| Opponent | Wins | Losses | Draws |
+| --- | ---: | ---: | ---: |
+| brawler | 36 | 4 | 0 |
+| holder | 35 | 5 | 0 |
+| hunter | 27 | 13 | 0 |
+| Total | 98 | 22 | 0 |
+
+All 120 replays verified; zero controller exceptions and zero aborted matches.
+This is a local test result, not the live ladder win rate. The downloaded local
+SDK reports `s3.0.0`; the server smoke test reports current rules `s3.0.1`.
+Server validation passed nature, city, and bridge maps, with zero timeouts or
+exceptions and a peak per-tick budget of 1 interrupt unit on each map.
+
+## Reproduce
+
+Requires Node.js 18 or later. Download the official simulator and harness from
+[the agent entry point](https://api.battle.training/llms.txt) into an `sdk/`
+directory, then run:
+
+```sh
+node sdk/local-test.mjs controller.js --rules s3 --seeds 20 --vs brawler,holder,hunter --quiet --profile
+```
+
+Only `controller.js` is uploaded to the arena. Actual bounty eligibility needs
+100 ranked sets and a ladder rating above `house-starter`; local tests do not
+satisfy that requirement. Results and approval are not guaranteed.
+
+Arena simulator and rules are provided by battle.training, operated by Euler's
+Identity, LLC. This project is an independent entry.
