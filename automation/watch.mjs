@@ -75,6 +75,7 @@ export function publicSummary(state) {
   return { checked_at: state.checked_at, deadline: state.deadline,
     additional_cash_spent_cents: cents(state.additional_cash_spent_cents),
     actual_received_cents: cents(state.actual_received_cents),
+    stop_profit_cents: state.stop_profit_cents ?? 100,
     bot_ranked_sets: state.bot_evidence?.sets ?? null,
     contribution: state.contribution || null,
     challenge: state.challenge ? { state: state.challenge.state, head: state.challenge.head,
@@ -88,8 +89,10 @@ export function publicSummary(state) {
 export async function work(state, { request: api = request, persist, now = new Date() }) {
   if (state.version !== 1 || !Array.isArray(state.tasks) || state.tasks.length > 3
       || !Number.isFinite(Date.parse(state.deadline))) throw new Error('Invalid workflow state');
+  const stopProfit = state.stop_profit_cents ?? 100;
+  if (!Number.isSafeInteger(stopProfit) || stopProfit < 100 || stopProfit > 2500) throw new Error('Invalid profit stop');
   state.checked_at = now.toISOString();
-  if (now >= new Date(state.deadline) || cents(state.actual_received_cents) - cents(state.additional_cash_spent_cents) >= 100) {
+  if (now >= new Date(state.deadline) || cents(state.actual_received_cents) - cents(state.additional_cash_spent_cents) >= stopProfit) {
     state.finished = true; await persist(state); return publicSummary(state);
   }
   let evidence = null;

@@ -77,4 +77,7 @@ journal; the state branch publishes only a small status summary beside it.
 Before sending the bot's single submission, the workflow records its attempt
 remotely. An uncertain delivery requires reconciliation rather than a retry.
 Provider-reported payment does not count as independently verified income.
+The original success criterion is $1 actually received with no new cash spending.
+The operator has since asked to continue to a $25 stop; the encrypted journal
+can set that cap independently of initial success. No cap permits spending.
 The operating window ends January 11, 2027 at 00:15 Asia/Ho_Chi_Minh.

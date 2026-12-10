@@ -81,6 +81,33 @@ test('expiry stops all provider calls and cannot become a fictitious profit', as
   assert.equal(calls, 0); assert.equal(result.finished, true); assert.equal(result.actual_received_cents, 0);
 });
 
+test('the original success stop remains the default and an explicit profit cap stops before provider calls', async () => {
+  for (const [cap, received] of [[undefined, 100], [2500, 2500]]) {
+    const state = fixture(); state.stop_profit_cents = cap; state.actual_received_cents = received;
+    let calls = 0;
+    const result = await work(state, { request: async () => { calls++; }, persist: async () => {}, now });
+    assert.equal(calls, 0); assert.equal(result.finished, true);
+    assert.equal(result.stop_profit_cents, cap ?? 100);
+  }
+});
+
+test('an explicit 25 dollar cap continues beyond initial success using actual net receipts', async () => {
+  const state = fixture(); state.stop_profit_cents = 2500;
+  state.actual_received_cents = 2500; state.additional_cash_spent_cents = 1;
+  state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
+  let calls = 0;
+  await work(state, { request: async () => { calls++; return { status: 'pending' }; }, persist: async () => {}, now });
+  assert.equal(state.finished, undefined); assert.equal(calls, 2);
+  assert.equal(state.actual_received_cents, 2500);
+});
+
+test('an invalid profit cap cannot silently stop at zero or authorize a larger target', async () => {
+  for (const cap of [0, -1, 2501, 1.5, '2500', Infinity]) {
+    const state = fixture(); state.stop_profit_cents = cap;
+    await assert.rejects(work(state, { request: async () => { assert.fail('no provider call'); }, persist: async () => {}, now }), /Invalid profit stop/);
+  }
+});
+
 test('reported payment stays unverified and public status excludes contact and receipt references', async () => {
   const state = fixture();
   state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt', payload: { agent_contact: 'email:operator@example.test' } }];
