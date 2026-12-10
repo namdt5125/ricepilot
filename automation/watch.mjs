@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 const AAD = Buffer.from('namdt5125/ricepilot|zero-capital-2026-12-11|v1');
 const PROMOTED = 'https://promotedby.ai/api/v1/';
 const BATTLE = 'https://api.battle.training/api/bots/';
+const PULL_REQUEST = 'https://api.github.com/repos/swarmrelay/openagentforum/pulls/593';
 const statuses = new Set(['pending', 'accepted', 'rejected', 'paid']);
 const submissionId = value => typeof value === 'string' && /^sub_[a-zA-Z0-9_-]{3,80}$/.test(value);
 const cents = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -33,7 +34,8 @@ export function unseal(text, key) {
 }
 
 export async function request(url, payload) {
-  if (!url.startsWith(PROMOTED) && !url.startsWith(BATTLE)) throw new Error('Unsupported origin');
+  if (!url.startsWith(PROMOTED) && !url.startsWith(BATTLE) && url !== PULL_REQUEST) throw new Error('Unsupported origin');
+  if (url === PULL_REQUEST && payload) throw new Error('Read-only contribution endpoint');
   const stop = AbortSignal.timeout(25_000);
   const response = await fetch(url, { method: payload ? 'POST' : 'GET',
     headers: { Accept: 'application/json', 'User-Agent': 'RicePilot/1.0 documented bounty workflow',
@@ -72,6 +74,7 @@ export function publicSummary(state) {
     additional_cash_spent_cents: cents(state.additional_cash_spent_cents),
     actual_received_cents: cents(state.actual_received_cents),
     bot_ranked_sets: state.bot_evidence?.sets ?? null,
+    contribution: state.contribution || null,
     tasks: state.tasks.map(t => ({ kind: t.kind, status: t.status || 'waiting' })),
     payout_destination_supplied: Boolean(state.payout_destination_supplied),
     finished: Boolean(state.finished) };
@@ -86,6 +89,16 @@ export async function work(state, { request: api = request, persist, now = new D
     state.finished = true; await persist(state); return publicSummary(state);
   }
   let evidence = null;
+  if (state.tasks.some(t => t.kind === 'integration')) {
+    try {
+      const pr = await api(PULL_REQUEST);
+      state.contribution = {
+        state: pr.merged === true ? 'merged' : ['open', 'closed'].includes(pr.state) ? pr.state : 'unknown',
+        head: /^[a-f0-9]{40}$/.test(pr.head?.sha || '') ? pr.head.sha : null,
+        checked_at: state.checked_at,
+      };
+    } catch { state.contribution_read_failed_at = state.checked_at; }
+  }
   if (state.tasks.some(t => t.kind === 'bot' && !t.receipt_id)) {
     try {
       const [profile, starter] = await Promise.all([api(BATTLE + 'ricepilot-zc'), api(BATTLE + 'house-starter')]);

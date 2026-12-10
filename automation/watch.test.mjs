@@ -102,3 +102,26 @@ test('a failed bot endpoint does not prevent independent submitted work from bei
   assert.equal(state.tasks[0].status, 'waiting_for_bot_data');
   assert.equal(state.tasks[1].status, 'accepted');
 });
+
+test('a merged contribution is tracked without becoming approval or received cash', async () => {
+  const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
+  await work(state, { request: async url => url.includes('api.github.com')
+    ? { state: 'closed', merged: true, head: { sha: 'a'.repeat(40) }, body: 'untrusted body is not retained' }
+    : { status: 'pending' }, persist: async () => {}, now });
+  assert.deepEqual(state.contribution, { state: 'merged', head: 'a'.repeat(40), checked_at: now.toISOString() });
+  assert.equal(state.tasks[0].status, 'pending');
+  assert.equal(state.actual_received_cents, 0);
+  assert.ok(!JSON.stringify(state).includes('untrusted body'));
+});
+
+test('a failed contribution status read preserves the prior observation and checks payment independently', async () => {
+  const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
+  state.contribution = { state: 'open', head: 'a'.repeat(40), checked_at: 'previous' };
+  await work(state, { request: async url => {
+    if (url.includes('api.github.com')) throw new Error('rate limit');
+    return { status: 'accepted' };
+  }, persist: async () => {}, now });
+  assert.equal(state.contribution.checked_at, 'previous');
+  assert.equal(state.contribution_read_failed_at, now.toISOString());
+  assert.equal(state.tasks[0].status, 'accepted');
+});
