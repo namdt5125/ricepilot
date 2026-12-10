@@ -34,9 +34,9 @@ Paired local simulation with the official SDK and current `s3.0.1` rules,
 | Controller | Wins | Losses | Draws | Elimination losses |
 | --- | ---: | ---: | ---: | ---: |
 | Original v1, four APCs | 375 | 201 | 0 | 44 |
-| V2 candidate, three MBTs | 470 | 104 | 2 | 14 |
+| V2, three MBTs | 470 | 104 | 2 | 14 |
 
-The v2 candidate won 52/64 against the starter, versus v1's 57/64. It improved
+V2 won 52/64 against the starter, versus v1's 57/64. It improved
 the combined panel while giving up some performance in that matchup. Opponents
 include the starter, brawler, hunter, original RicePilot variants and hunter
 variants with tanks or drone/missile squads. These are local opponents, not
@@ -50,7 +50,9 @@ The [results and input hashes](validation/v2-local-results.json),
 `starter-controller.js`, then run `node validation/compare.mjs`.
 The script checks the SDK, starter and controller hashes before running.
 
-V2 is prepared for server validation; the live version is confirmed separately.
+Active version `v2-flow-mbt` passed the server's `s3.0.1` smoke tests on nature,
+city and bridge maps: zero failures, exceptions or timeouts, and at most one
+interrupt budget unit per tick. Ranked performance still needs to accumulate.
 
 ## Historical v1 validation
 
