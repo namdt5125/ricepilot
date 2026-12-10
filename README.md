@@ -68,6 +68,8 @@ The hourly [workflow](.github/workflows/bounty-watch.yml) uses a standard public
 GitHub Actions runner and built-in Node APIs, without model calls or paid
 services. It checks this bot's public eligibility and tracks the separate
 [SDK contribution](https://github.com/swarmrelay/openagentforum/pull/593).
+It also follows the separate [Knolo challenge contribution](https://github.com/HiveForensics-AI/knolo-core/pull/396),
+which is subject to competitive judging rather than an assured prize.
 It records the contribution's public merge state independently of bounty approval
 and payment, without retaining pull-request prose.
 Contact details and submission receipts live in an authenticated encrypted

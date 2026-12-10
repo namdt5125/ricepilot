@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomBytes } from 'node:crypto';
-import { seal, unseal, botEvidence, publicSummary, work } from './watch.mjs';
+import { seal, unseal, botEvidence, publicSummary, work, request } from './watch.mjs';
 
 const now = new Date('2026-12-11T00:00:00Z');
 const profile = (games = 100, rating = 1200, score = 1000) => ({ versions: [
@@ -124,4 +124,39 @@ test('a failed contribution status read preserves the prior observation and chec
   assert.equal(state.contribution.checked_at, 'previous');
   assert.equal(state.contribution_read_failed_at, now.toISOString());
   assert.equal(state.tasks[0].status, 'accepted');
+});
+
+test('a challenge merge is followed read-only and never creates a prize or a duplicate submission', async () => {
+  const state = fixture(); state.tasks = [];
+  state.challenge = { state: 'open', head: 'a'.repeat(40), checked_at: 'previous' };
+  const calls = [];
+  await work(state, { request: async (url, payload) => {
+    calls.push(url); assert.equal(payload, undefined);
+    return { merged: true, head: { sha: 'b'.repeat(40) }, body: 'discard challenge prose' };
+  }, persist: async () => {}, now });
+  assert.deepEqual(calls, ['https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/396']);
+  assert.equal(state.challenge.state, 'merged');
+  assert.equal(state.actual_received_cents, 0);
+  assert.equal(state.finished, undefined);
+  assert.ok(!JSON.stringify(state).includes('discard challenge prose'));
+});
+
+test('an unavailable challenge preserves its prior state while pending bounty checks continue', async () => {
+  const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
+  state.challenge = { state: 'open', head: 'a'.repeat(40), checked_at: 'previous' };
+  await work(state, { request: async url => {
+    if (url.includes('knolo-core')) throw new Error('temporarily unavailable');
+    return url.includes('api.github.com') ? { state: 'open' } : { status: 'pending' };
+  }, persist: async () => {}, now });
+  assert.equal(state.challenge.checked_at, 'previous');
+  assert.equal(state.challenge_read_failed_at, now.toISOString());
+  assert.equal(state.tasks[0].status, 'pending');
+});
+
+test('challenge summaries exclude private fields and challenge endpoints reject all writes before fetch', async () => {
+  const state = fixture();
+  state.challenge = { state: 'open', head: 'a'.repeat(40), checked_at: 'previous', contact: 'operator@example.test' };
+  assert.ok(!JSON.stringify(publicSummary(state)).includes('operator@example.test'));
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/396', { message: 'never send' }), /Read-only/);
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/397'), /Unsupported origin/);
 });

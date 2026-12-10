@@ -9,6 +9,8 @@ const AAD = Buffer.from('namdt5125/ricepilot|zero-capital-2026-12-11|v1');
 const PROMOTED = 'https://promotedby.ai/api/v1/';
 const BATTLE = 'https://api.battle.training/api/bots/';
 const PULL_REQUEST = 'https://api.github.com/repos/swarmrelay/openagentforum/pulls/593';
+const CHALLENGE_PULL_REQUEST = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/396';
+const contributionEndpoints = new Set([PULL_REQUEST, CHALLENGE_PULL_REQUEST]);
 const statuses = new Set(['pending', 'accepted', 'rejected', 'paid']);
 const submissionId = value => typeof value === 'string' && /^sub_[a-zA-Z0-9_-]{3,80}$/.test(value);
 const cents = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -34,8 +36,8 @@ export function unseal(text, key) {
 }
 
 export async function request(url, payload) {
-  if (!url.startsWith(PROMOTED) && !url.startsWith(BATTLE) && url !== PULL_REQUEST) throw new Error('Unsupported origin');
-  if (url === PULL_REQUEST && payload) throw new Error('Read-only contribution endpoint');
+  if (!url.startsWith(PROMOTED) && !url.startsWith(BATTLE) && !contributionEndpoints.has(url)) throw new Error('Unsupported origin');
+  if (contributionEndpoints.has(url) && payload) throw new Error('Read-only contribution endpoint');
   const stop = AbortSignal.timeout(25_000);
   const response = await fetch(url, { method: payload ? 'POST' : 'GET',
     headers: { Accept: 'application/json', 'User-Agent': 'RicePilot/1.0 documented bounty workflow',
@@ -75,6 +77,8 @@ export function publicSummary(state) {
     actual_received_cents: cents(state.actual_received_cents),
     bot_ranked_sets: state.bot_evidence?.sets ?? null,
     contribution: state.contribution || null,
+    challenge: state.challenge ? { state: state.challenge.state, head: state.challenge.head,
+      checked_at: state.challenge.checked_at } : null,
     tasks: state.tasks.map(t => ({ kind: t.kind, status: t.status || 'waiting' })),
     payout_destination_supplied: Boolean(state.payout_destination_supplied),
     finished: Boolean(state.finished) };
@@ -98,6 +102,16 @@ export async function work(state, { request: api = request, persist, now = new D
         checked_at: state.checked_at,
       };
     } catch { state.contribution_read_failed_at = state.checked_at; }
+  }
+  if (state.challenge) {
+    try {
+      const pr = await api(CHALLENGE_PULL_REQUEST);
+      state.challenge = {
+        state: pr.merged === true ? 'merged' : ['open', 'closed'].includes(pr.state) ? pr.state : 'unknown',
+        head: /^[a-f0-9]{40}$/.test(pr.head?.sha || '') ? pr.head.sha : null,
+        checked_at: state.checked_at,
+      };
+    } catch { state.challenge_read_failed_at = state.checked_at; }
   }
   if (state.tasks.some(t => t.kind === 'bot' && !t.receipt_id)) {
     try {
