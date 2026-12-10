@@ -4,6 +4,7 @@
   "additional_cash_spent_cents": 0,
   "actual_received_cents": 0,
   "bot_ranked_sets": 2,
+  "contribution": null,
   "tasks": [
     {
       "kind": "bot",
@@ -14,6 +15,6 @@
       "status": "pending"
     }
   ],
-  "payout_destination_supplied": false,
+  "payout_destination_supplied": true,
   "finished": false
 }
