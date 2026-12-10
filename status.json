@@ -1,8 +1,9 @@
 {
+  "checked_at": "2026-12-10T18:17:04.635Z",
   "deadline": "2027-01-11T00:15:00+07:00",
   "additional_cash_spent_cents": 0,
   "actual_received_cents": 0,
-  "bot_ranked_sets": null,
+  "bot_ranked_sets": 2,
   "tasks": [
     {
       "kind": "bot",
