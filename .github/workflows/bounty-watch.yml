@@ -1,0 +1,39 @@
+name: Monthly bounty watch
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ricepilot-monthly-bounty
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+      - uses: actions/checkout@v4
+        with:
+          ref: automation-state
+          path: ledger
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify workflow invariants
+        run: node --test source/automation/watch.test.mjs
+      - name: Check eligibility and track submitted work
+        id: watch
+        env:
+          RICEPILOT_STATE_DIRECTORY: ${{ github.workspace }}/ledger
+          RICEPILOT_STATE_KEY: ${{ secrets.RICEPILOT_STATE_KEY }}
+        run: node source/automation/watch.mjs
+      - name: Finish after the operating window or verified success
+        if: steps.watch.outputs.finished == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable bounty-watch.yml --repo "$GITHUB_REPOSITORY"

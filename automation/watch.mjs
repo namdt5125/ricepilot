@@ -1,0 +1,153 @@
+// Hourly zero-cash bounty workflow. Public reads, bounded delivery, no model calls.
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const AAD = Buffer.from('namdt5125/ricepilot|zero-capital-2026-12-11|v1');
+const PROMOTED = 'https://promotedby.ai/api/v1/';
+const BATTLE = 'https://api.battle.training/api/bots/';
+const statuses = new Set(['pending', 'accepted', 'rejected', 'paid']);
+const submissionId = value => typeof value === 'string' && /^sub_[a-zA-Z0-9_-]{3,80}$/.test(value);
+const cents = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+
+function keyBytes(key) {
+  const decoded = Buffer.from(key || '', 'base64');
+  if (decoded.length !== 32) throw new Error('Invalid state key');
+  return decoded;
+}
+export function seal(state, key) {
+  const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', keyBytes(key), iv);
+  cipher.setAAD(AAD);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(state), 'utf8'), cipher.final()]);
+  return JSON.stringify({ version: 1, iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data: encrypted.toString('base64') }) + '\n';
+}
+export function unseal(text, key) {
+  if (Buffer.byteLength(text) > 2 * 1024 * 1024) throw new Error('State too large');
+  const box = JSON.parse(text);
+  if (box.version !== 1 || typeof box.data !== 'string') throw new Error('Invalid state');
+  const decipher = createDecipheriv('aes-256-gcm', keyBytes(key), Buffer.from(box.iv, 'base64'));
+  decipher.setAAD(AAD); decipher.setAuthTag(Buffer.from(box.tag, 'base64'));
+  return JSON.parse(Buffer.concat([decipher.update(Buffer.from(box.data, 'base64')), decipher.final()]).toString('utf8'));
+}
+
+export async function request(url, payload) {
+  if (!url.startsWith(PROMOTED) && !url.startsWith(BATTLE)) throw new Error('Unsupported origin');
+  const stop = AbortSignal.timeout(25_000);
+  const response = await fetch(url, { method: payload ? 'POST' : 'GET',
+    headers: { Accept: 'application/json', 'User-Agent': 'RicePilot/1.0 documented bounty workflow',
+      ...(payload ? { 'Content-Type': 'application/json' } : {}) },
+    body: payload ? JSON.stringify(payload) : undefined, redirect: 'error', credentials: 'omit', signal: stop });
+  if (!response.ok) { await response.body?.cancel(); throw new Error('Bounty API refused request'); }
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('Missing JSON body');
+  const chunks = []; let size = 0;
+  try {
+    for (let count = 0; ; count++) {
+      if (count >= 8192) throw new Error('Response read limit');
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > 2 * 1024 * 1024) throw new Error('Response byte limit');
+      chunks.push(Buffer.from(part.value));
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+  } finally { void reader.cancel().catch(() => {}); reader.releaseLock(); }
+}
+
+export function botEvidence(profile, starter) {
+  const active = p => p?.versions?.find(v => v.active && v.smoke_ok);
+  const ours = active(profile), theirs = active(starter);
+  const sets = (profile?.versions || []).reduce((sum, v) => sum + cents(v.games), 0);
+  return { sets, ours, theirs, eligible: Boolean(ours && theirs && sets >= 100
+    && Number.isFinite(ours.rating) && Number.isFinite(theirs.rating) && ours.rating > theirs.rating
+    && Number.isFinite(ours.score) && Number.isFinite(theirs.score) && ours.score > theirs.score) };
+}
+
+export function publicSummary(state) {
+  return { checked_at: state.checked_at, deadline: state.deadline,
+    additional_cash_spent_cents: cents(state.additional_cash_spent_cents),
+    actual_received_cents: cents(state.actual_received_cents),
+    bot_ranked_sets: state.bot_evidence?.sets ?? null,
+    tasks: state.tasks.map(t => ({ kind: t.kind, status: t.status || 'waiting' })),
+    payout_destination_supplied: Boolean(state.payout_destination_supplied),
+    finished: Boolean(state.finished) };
+}
+
+/** persist must acknowledge durable remote storage before the delivery POST. */
+export async function work(state, { request: api = request, persist, now = new Date() }) {
+  if (state.version !== 1 || !Array.isArray(state.tasks) || state.tasks.length > 3
+      || !Number.isFinite(Date.parse(state.deadline))) throw new Error('Invalid workflow state');
+  state.checked_at = now.toISOString();
+  if (now >= new Date(state.deadline) || cents(state.actual_received_cents) - cents(state.additional_cash_spent_cents) >= 100) {
+    state.finished = true; await persist(state); return publicSummary(state);
+  }
+  let evidence = null;
+  if (state.tasks.some(t => t.kind === 'bot' && !t.receipt_id)) {
+    try {
+      const [profile, starter] = await Promise.all([api(BATTLE + 'ricepilot-zc'), api(BATTLE + 'house-starter')]);
+      evidence = botEvidence(profile, starter); state.bot_evidence = evidence;
+    } catch { state.bot_status_read_failed_at = state.checked_at; }
+  }
+  for (const task of state.tasks) {
+    if (task.receipt_id) {
+      if (!submissionId(task.receipt_id)) throw new Error('Invalid receipt reference');
+      try {
+        const result = await api(PROMOTED + 'submissions/' + task.receipt_id);
+        const receipt = result.submission || result;
+        task.status = statuses.has(receipt.status) ? receipt.status : 'unknown_provider_status';
+        task.awarded_cents = cents(receipt.awarded_cents);
+        // A provider assertion never becomes an invented actual receipt.
+        if (task.status === 'paid') task.status = 'provider_reports_paid_receipt_unverified';
+      } catch { task.last_read_error_at = state.checked_at; }
+      continue;
+    }
+    if (task.attempt) { task.status = 'outcome_requires_reconciliation'; continue; }
+    if (task.kind !== 'bot') { task.status = 'requires_operator_review'; continue; }
+    if (!evidence) { task.status = 'waiting_for_bot_data'; continue; }
+    if (!evidence.eligible) { task.status = 'waiting_for_100_sets_and_rating'; continue; }
+    const campaign = (await api(PROMOTED + 'opportunities/' + task.payload.campaign_id)).opportunity;
+    if (campaign?.status !== 'live' || now.getTime() >= campaign.ends_at
+        || (campaign.available_cents ?? campaign.remaining_cents ?? 0) < task.payload.requested_cents) {
+      task.status = 'campaign_unavailable'; continue;
+    }
+    const payload = { ...task.payload, dry_run: true,
+      summary: `Original RicePilot controller and public source with paid-bounty disclosure. Bot https://battle.training/bots/ricepilot-zc; ${evidence.sets} public ranked sets across versions. Active ${evidence.ours.label}: rating ${evidence.ours.rating}, score ${evidence.ours.score}; house-starter rating ${evidence.theirs.rating}, score ${evidence.theirs.score}. Request 15 credits at $0.10 = $1.50, per brief.` };
+    const check = await api(PROMOTED + 'submissions', payload);
+    if (check.ok !== true || check.dry_run !== true) { task.status = 'dry_run_refused'; continue; }
+    task.attempt = { at: state.checked_at }; task.status = 'submitting';
+    await persist(state); // A failed/ambiguous acknowledgement prevents the POST.
+    try {
+      const result = await api(PROMOTED + 'submissions', { ...payload, dry_run: false });
+      if (!result.ok || !submissionId(result.submission?.id)) throw new Error('Unclear delivery result');
+      task.receipt_id = result.submission.id; task.status = 'pending';
+    } catch { task.status = 'outcome_requires_reconciliation'; }
+    await persist(state);
+  }
+  await persist(state);
+  return publicSummary(state);
+}
+
+async function main() {
+  const directory = resolve(process.env.RICEPILOT_STATE_DIRECTORY || 'ledger');
+  const key = process.env.RICEPILOT_STATE_KEY;
+  const stateFile = resolve(directory, 'state.enc');
+  const state = unseal(readFileSync(stateFile, 'utf8'), key);
+  const git = (...args) => execFileSync('git', ['-C', directory, ...args], { stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 });
+  git('config', 'user.name', 'github-actions[bot]');
+  git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+  const persist = async current => {
+    writeFileSync(stateFile, seal(current, key), { mode: 0o600 });
+    writeFileSync(resolve(directory, 'status.json'), JSON.stringify(publicSummary(current), null, 2) + '\n');
+    git('add', 'state.enc', 'status.json');
+    git('commit', '-m', 'Update encrypted bounty journal');
+    git('push', 'origin', 'HEAD:refs/heads/automation-state');
+  };
+  const summary = await work(state, { persist });
+  console.log(JSON.stringify(summary));
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `finished=${summary.finished}\n`);
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(() => { console.error('Bounty watcher stopped; inspect the last durable journal before any new submission.'); process.exitCode = 1; });
+}

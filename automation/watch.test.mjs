@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { randomBytes } from 'node:crypto';
+import { seal, unseal, botEvidence, publicSummary, work } from './watch.mjs';
+
+const now = new Date('2026-12-11T00:00:00Z');
+const profile = (games = 100, rating = 1200, score = 1000) => ({ versions: [
+  { label: 'v1', active: true, smoke_ok: true, games, rating, score },
+] });
+const fixture = () => ({ version: 1, deadline: '2027-01-11T00:15:00+07:00',
+  additional_cash_spent_cents: 0, actual_received_cents: 0,
+  tasks: [{ kind: 'bot', payload: { campaign_id: 'cmp_test', requested_cents: 150,
+    agent_contact: 'email:operator@example.test', url: 'https://github.com/example/bot' } }] });
+const successfulApi = async (url, payload) => {
+  if (url.endsWith('/ricepilot-zc')) return profile();
+  if (url.endsWith('/house-starter')) return profile(100, 900, 800);
+  if (url.includes('/opportunities/')) return { opportunity: { status: 'live', available_cents: 1000, ends_at: Date.parse('2027-01-01') } };
+  if (payload?.dry_run) return { ok: true, dry_run: true };
+  if (payload) return { ok: true, submission: { id: 'sub_private_receipt', status: 'pending' } };
+  return { status: 'pending', awarded_cents: 0 };
+};
+
+test('private state is authenticated, nondeterministically encrypted, and restored exactly', () => {
+  const key = randomBytes(32).toString('base64'), state = fixture();
+  const a = seal(state, key), b = seal(state, key);
+  assert.notEqual(a, b);
+  assert.deepEqual(unseal(a, key), state);
+  assert.ok(!a.includes('operator@example.test'));
+  assert.throws(() => unseal(a, randomBytes(32).toString('base64')));
+  const changed = JSON.parse(a); changed.tag = randomBytes(16).toString('base64');
+  assert.throws(() => unseal(JSON.stringify(changed), key));
+});
+
+test('set counts survive controller versions while active rating and score must both beat baseline', () => {
+  const ours = profile(10); ours.versions.push({ active: false, games: 90 });
+  assert.equal(botEvidence(ours, profile(100, 900, 800)).eligible, true);
+  assert.equal(botEvidence(profile(99), profile(100, 900, 800)).eligible, false);
+  assert.equal(botEvidence(profile(100, 1200, 700), profile(100, 900, 800)).eligible, false);
+});
+
+test('remote journal acknowledgement precedes the one delivery across repeated runs', async () => {
+  const state = fixture(), saved = []; let deliveries = 0;
+  const api = async (url, payload) => {
+    if (payload?.dry_run === false) {
+      deliveries++;
+      assert.ok(saved.at(-1).tasks[0].attempt);
+      assert.equal(saved.at(-1).tasks[0].receipt_id, undefined);
+    }
+    return successfulApi(url, payload);
+  };
+  const persist = async current => saved.push(structuredClone(current));
+  await work(state, { request: api, persist, now });
+  await work(state, { request: api, persist, now });
+  assert.equal(deliveries, 1);
+  assert.equal(state.tasks[0].receipt_id, 'sub_private_receipt');
+});
+
+test('an ambiguous delivery is retained and never blindly retried', async () => {
+  const state = fixture(); let deliveries = 0;
+  const api = async (url, payload) => {
+    if (payload?.dry_run === false) { deliveries++; throw new Error('connection lost'); }
+    return successfulApi(url, payload);
+  };
+  await work(state, { request: api, persist: async () => {}, now });
+  await work(state, { request: api, persist: async () => {}, now });
+  assert.equal(deliveries, 1);
+  assert.equal(state.tasks[0].status, 'outcome_requires_reconciliation');
+});
+
+test('failure to acknowledge the pre-submit journal prevents the delivery', async () => {
+  let deliveries = 0;
+  const api = async (url, payload) => { if (payload?.dry_run === false) deliveries++; return successfulApi(url, payload); };
+  await assert.rejects(work(fixture(), { request: api, persist: async () => { throw new Error('push outcome unknown'); }, now }));
+  assert.equal(deliveries, 0);
+});
+
+test('expiry stops all provider calls and cannot become a fictitious profit', async () => {
+  const state = fixture(); let calls = 0;
+  state.deadline = '2026-01-01T00:00:00Z';
+  const result = await work(state, { request: async () => { calls++; }, persist: async () => {}, now });
+  assert.equal(calls, 0); assert.equal(result.finished, true); assert.equal(result.actual_received_cents, 0);
+});
+
+test('reported payment stays unverified and public status excludes contact and receipt references', async () => {
+  const state = fixture();
+  state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt', payload: { agent_contact: 'email:operator@example.test' } }];
+  await work(state, { request: async () => ({ status: 'paid', awarded_cents: 1500 }), persist: async () => {}, now });
+  assert.equal(state.actual_received_cents, 0);
+  assert.equal(state.tasks[0].status, 'provider_reports_paid_receipt_unverified');
+  const output = JSON.stringify(publicSummary(state));
+  assert.ok(!output.includes('operator@example.test'));
+  assert.ok(!output.includes('sub_private_receipt'));
+  assert.equal(state.finished, undefined);
+});
+
+test('a failed bot endpoint does not prevent independent submitted work from being checked', async () => {
+  const state = fixture(); state.tasks.push({ kind: 'integration', receipt_id: 'sub_private_receipt' });
+  await work(state, { request: async url => {
+    if (url.includes('battle.training')) throw new Error('temporarily unavailable');
+    return { status: 'accepted', awarded_cents: 1500 };
+  }, persist: async () => {}, now });
+  assert.equal(state.tasks[0].status, 'waiting_for_bot_data');
+  assert.equal(state.tasks[1].status, 'accepted');
+});

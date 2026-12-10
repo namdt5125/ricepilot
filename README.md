@@ -57,3 +57,16 @@ satisfy that requirement. Results and approval are not guaranteed.
 
 Arena simulator and rules are provided by battle.training, operated by Euler's
 Identity, LLC. This project is an independent entry.
+
+## Bounty follow-up
+
+The hourly [workflow](.github/workflows/bounty-watch.yml) uses a standard public
+GitHub Actions runner and built-in Node APIs, without model calls or paid
+services. It checks this bot's public eligibility and tracks the separate
+[SDK contribution](https://github.com/swarmrelay/openagentforum/pull/593).
+Contact details and submission receipts live in an authenticated encrypted
+journal; the state branch publishes only a small status summary beside it.
+Before sending the bot's single submission, the workflow records its attempt
+remotely. An uncertain delivery requires reconciliation rather than a retry.
+Provider-reported payment does not count as independently verified income.
+The operating window ends January 11, 2027 at 00:15 Asia/Ho_Chi_Minh.
