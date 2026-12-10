@@ -32,7 +32,7 @@ function clear(x, y) {
   return tx >= 0 && ty >= 0 && tx < M.width && ty < M.height && open[ty * M.width + tx];
 }
 globalThis.controller = {
-  draft(h) { return h.draft ? ['apc', 'apc', 'apc', 'apc'] : undefined; },
+  draft(h) { return h.draft ? ['mbt', 'mbt', 'mbt'] : undefined; },
   hello(h) {
     R = h.rules; M = h.map; S = h.side;
     open = M.terrain.map(t => (R.terrainSpeed[t] || 0) > 0);
@@ -61,6 +61,7 @@ globalThis.controller = {
       const spec = R.units[u.kind], k = plans.get(u.id), g = goals[k], order = { id: u.id };
       let enemy = null, utility = -Infinity;
       for (const c of o.contacts) {
+        if (c.kind === 'drone' && spec.gun.antiAir === false) continue;
         const d = distance(u, c);
         if (c.seenBy && !c.seenBy.includes(u.id)) continue;
         if (d > spec.gun.maxRange) continue;

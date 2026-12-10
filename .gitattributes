@@ -1,0 +1,4 @@
+/controller.js text eol=lf
+/validation/*.js text eol=lf
+/validation/*.mjs text eol=lf
+/validation/*.json text eol=lf

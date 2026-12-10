@@ -1,0 +1,100 @@
+{
+  "rules": "s3.0.1",
+  "sdk_sha256": "e1bb4b8845628237f9a420ae9f248d3b99ba227094936a4769385b6d78c8184a",
+  "baseline_sha256": "5f346088b77ce11431499c092d80800ee6aa58e0aaa0c224b95dc92f76a3d371",
+  "candidate_sha256": "9b7e0447cbdd306777ee9477d4081539d8ca58a9b538f4e496df91ae19c37cae",
+  "base_seed": 3261498221,
+  "seed_count": 32,
+  "games_per_variant": 576,
+  "baseline": {
+    "wins": 375,
+    "losses": 201,
+    "draws": 0,
+    "eliminated": 44
+  },
+  "candidate": {
+    "wins": 470,
+    "losses": 104,
+    "draws": 2,
+    "eliminated": 14
+  },
+  "improved": 143,
+  "regressed": 46,
+  "equal": 387,
+  "opponents": {
+    "starter": {
+      "baseline": 57,
+      "candidate": 52,
+      "improved": 5,
+      "regressed": 10,
+      "baseline_eliminated": 1,
+      "candidate_eliminated": 2
+    },
+    "brawler": {
+      "baseline": 58,
+      "candidate": 59,
+      "improved": 5,
+      "regressed": 4,
+      "baseline_eliminated": 3,
+      "candidate_eliminated": 0
+    },
+    "hunter": {
+      "baseline": 54,
+      "candidate": 57,
+      "improved": 7,
+      "regressed": 4,
+      "baseline_eliminated": 9,
+      "candidate_eliminated": 3
+    },
+    "flow-tanks": {
+      "baseline": 5,
+      "candidate": 32,
+      "improved": 30,
+      "regressed": 2,
+      "baseline_eliminated": 2,
+      "candidate_eliminated": 1
+    },
+    "hunter-tanks": {
+      "baseline": 59,
+      "candidate": 48,
+      "improved": 2,
+      "regressed": 13,
+      "baseline_eliminated": 1,
+      "candidate_eliminated": 0
+    },
+    "mixed-flow": {
+      "baseline": 10,
+      "candidate": 50,
+      "improved": 42,
+      "regressed": 2,
+      "baseline_eliminated": 1,
+      "candidate_eliminated": 0
+    },
+    "baseline-flow": {
+      "baseline": 32,
+      "candidate": 59,
+      "improved": 29,
+      "regressed": 2,
+      "baseline_eliminated": 0,
+      "candidate_eliminated": 0
+    },
+    "hunter-air": {
+      "baseline": 46,
+      "candidate": 57,
+      "improved": 16,
+      "regressed": 5,
+      "baseline_eliminated": 18,
+      "candidate_eliminated": 5
+    },
+    "hunter-mixed-air": {
+      "baseline": 54,
+      "candidate": 57,
+      "improved": 7,
+      "regressed": 4,
+      "baseline_eliminated": 9,
+      "candidate_eliminated": 3
+    }
+  },
+  "exceptions": 0,
+  "starter_sha256": "3751398937e00b8d5c7124b9e7aa5c7ed83abcf51c050c010fcda65597237082"
+}

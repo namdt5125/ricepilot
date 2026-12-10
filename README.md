@@ -12,7 +12,7 @@ paid-bounty submission, and no payment has been received at publication.
 
 ## Strategy
 
-RicePilot drafts four APCs, whose capture multiplier rewards controlling ground.
+The v2 source drafts three MBTs and uses their longer-range cannons to hold ground.
 It builds one four-connected breadth-first distance field per objective during
 initialization. Each hull chooses an objective by marginal weight, route distance,
 current occupancy, and how many teammates have already chosen it. This separates
@@ -21,10 +21,38 @@ the squad across objectives while retaining defenders already in position.
 Movement samples sixteen headings against the distance field, rejects short
 paths through impassable terrain, and penalizes friendly congestion. Gun orders
 use that hull's visible contacts and estimate motion during projectile flight.
+Tank cannons skip airborne contacts they cannot hit. Empty guns stop firing;
+automatic resupply is not implemented in this version.
 There are no model calls, network calls, paid dependencies, or copied starter
 controller code in `controller.js`.
 
-## Observed validation, 2026-12-11
+## V2 local validation, 2026-12-11
+
+Paired local simulation with the official SDK and current `s3.0.1` rules,
+32 fresh seeds, both sides, nine opponents; 576 games for each controller:
+
+| Controller | Wins | Losses | Draws | Elimination losses |
+| --- | ---: | ---: | ---: | ---: |
+| Original v1, four APCs | 375 | 201 | 0 | 44 |
+| V2 candidate, three MBTs | 470 | 104 | 2 | 14 |
+
+The v2 candidate won 52/64 against the starter, versus v1's 57/64. It improved
+the combined panel while giving up some performance in that matchup. Opponents
+include the starter, brawler, hunter, original RicePilot variants and hunter
+variants with tanks or drone/missile squads. These are local opponents, not
+live ladder results. Zero controller exceptions were observed.
+
+The [results and input hashes](validation/v2-local-results.json),
+[original controller](validation/controller-v1.js) and
+[comparison script](validation/compare.mjs) reproduce the panel. Put the official
+[`arena-sim.mjs`](https://api.battle.training/sdk/arena-sim.mjs) and
+[starter `controller.js`](https://api.battle.training/starters/controller.js) in `sdk/`, naming the latter
+`starter-controller.js`, then run `node validation/compare.mjs`.
+The script checks the SDK, starter and controller hashes before running.
+
+V2 is prepared for server validation; the live version is confirmed separately.
+
+## Historical v1 validation
 
 Official local simulator, Season 3 `s3.0.0`, twenty seeds per opponent, both sides:
 
@@ -48,7 +76,7 @@ Requires Node.js 18 or later. Download the official simulator and harness from
 directory, then run:
 
 ```sh
-node sdk/local-test.mjs controller.js --rules s3 --seeds 20 --vs brawler,holder,hunter --quiet --profile
+node sdk/local-test.mjs validation/controller-v1.js --rules s3 --seeds 20 --vs brawler,holder,hunter --quiet --profile
 ```
 
 Only `controller.js` is uploaded to the arena. Actual bounty eligibility needs
