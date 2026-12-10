@@ -1,10 +1,14 @@
 {
-  "checked_at": "2026-12-10T18:17:04.635Z",
+  "checked_at": "2026-12-10T18:30:35.173Z",
   "deadline": "2027-01-11T00:15:00+07:00",
   "additional_cash_spent_cents": 0,
   "actual_received_cents": 0,
   "bot_ranked_sets": 2,
-  "contribution": null,
+  "contribution": {
+    "state": "open",
+    "head": "a050b3601deda4ef2eb098290f4990a7e156b821",
+    "checked_at": "2026-12-10T18:30:35.173Z"
+  },
   "tasks": [
     {
       "kind": "bot",
