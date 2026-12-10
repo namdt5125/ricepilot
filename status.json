@@ -1,0 +1,18 @@
+{
+  "deadline": "2027-01-11T00:15:00+07:00",
+  "additional_cash_spent_cents": 0,
+  "actual_received_cents": 0,
+  "bot_ranked_sets": null,
+  "tasks": [
+    {
+      "kind": "bot",
+      "status": "waiting_for_100_sets_and_rating"
+    },
+    {
+      "kind": "integration",
+      "status": "pending"
+    }
+  ],
+  "payout_destination_supplied": false,
+  "finished": false
+}
