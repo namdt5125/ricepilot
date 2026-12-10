@@ -9,6 +9,11 @@
     "head": "a050b3601deda4ef2eb098290f4990a7e156b821",
     "checked_at": "2026-12-10T18:30:35.173Z"
   },
+  "challenge": {
+    "state": "open",
+    "head": "6a9bac2134d48a2c2b7ebb7c14275b1c8d75ad60",
+    "checked_at": "2026-12-10T19:12:44.609Z"
+  },
   "tasks": [
     {
       "kind": "bot",
