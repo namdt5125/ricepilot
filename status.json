@@ -15,6 +15,11 @@
     "head": "6a9bac2134d48a2c2b7ebb7c14275b1c8d75ad60",
     "checked_at": "2026-12-11T03:31:32.576Z"
   },
+  "challenge_followup": {
+    "state": "open",
+    "head": "283e54b25995d547c6fb9996b354079afc2ee997",
+    "checked_at": "2026-12-11T03:38:35.291Z"
+  },
   "tasks": [
     {
       "kind": "bot",
