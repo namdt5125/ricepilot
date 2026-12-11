@@ -20,6 +20,11 @@
     "head": "283e54b25995d547c6fb9996b354079afc2ee997",
     "checked_at": "2026-12-11T03:38:58.846Z"
   },
+  "challenge_merge": {
+    "state": "open",
+    "head": "78e5792c52232e577b7ce5b1db61bf4da347df9e",
+    "checked_at": "2026-12-11T03:49:11.947Z"
+  },
   "tasks": [
     {
       "kind": "bot",
