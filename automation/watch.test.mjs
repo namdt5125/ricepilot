@@ -185,5 +185,24 @@ test('challenge summaries exclude private fields and challenge endpoints reject 
   state.challenge = { state: 'open', head: 'a'.repeat(40), checked_at: 'previous', contact: 'operator@example.test' };
   assert.ok(!JSON.stringify(publicSummary(state)).includes('operator@example.test'));
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/396', { message: 'never send' }), /Read-only/);
-  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/397'), /Unsupported origin/);
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/397', { message: 'never send' }), /Read-only/);
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/398'), /Unsupported origin/);
+});
+
+test('two challenge PRs remain independent read-only evidence without invented receipts', async () => {
+  const state = fixture(); state.tasks = [];
+  state.challenge = { state: 'open', checked_at: 'previous' };
+  state.challenge_followup = { state: 'open', checked_at: 'previous', contact: 'private@example.test' };
+  await work(state, { request: async (url, payload) => {
+    assert.equal(payload, undefined);
+    if (url.endsWith('/396')) throw new Error('temporarily unavailable');
+    assert.ok(url.endsWith('/397'));
+    return { merged: true, head: { sha: 'c'.repeat(40) }, body: 'discard prose' };
+  }, persist: async () => {}, now });
+  assert.equal(state.challenge.checked_at, 'previous');
+  assert.equal(state.challenge_followup.state, 'merged');
+  assert.equal(state.actual_received_cents, 0);
+  assert.equal(state.tasks.length, 0);
+  assert.ok(!JSON.stringify(publicSummary(state)).includes('private@example.test'));
+  assert.ok(!JSON.stringify(state).includes('discard prose'));
 });

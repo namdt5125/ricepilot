@@ -10,7 +10,8 @@ const PROMOTED = 'https://promotedby.ai/api/v1/';
 const BATTLE = 'https://api.battle.training/api/bots/';
 const PULL_REQUEST = 'https://api.github.com/repos/swarmrelay/openagentforum/pulls/593';
 const CHALLENGE_PULL_REQUEST = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/396';
-const contributionEndpoints = new Set([PULL_REQUEST, CHALLENGE_PULL_REQUEST]);
+const CHALLENGE_FOLLOWUP = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/397';
+const contributionEndpoints = new Set([PULL_REQUEST, CHALLENGE_PULL_REQUEST, CHALLENGE_FOLLOWUP]);
 const statuses = new Set(['pending', 'accepted', 'rejected', 'paid']);
 const submissionId = value => typeof value === 'string' && /^sub_[a-zA-Z0-9_-]{3,80}$/.test(value);
 const cents = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -80,6 +81,8 @@ export function publicSummary(state) {
     contribution: state.contribution || null,
     challenge: state.challenge ? { state: state.challenge.state, head: state.challenge.head,
       checked_at: state.challenge.checked_at } : null,
+    challenge_followup: state.challenge_followup ? { state: state.challenge_followup.state,
+      head: state.challenge_followup.head, checked_at: state.challenge_followup.checked_at } : null,
     tasks: state.tasks.map(t => ({ kind: t.kind, status: t.status || 'waiting' })),
     payout_destination_supplied: Boolean(state.payout_destination_supplied),
     finished: Boolean(state.finished) };
@@ -106,15 +109,16 @@ export async function work(state, { request: api = request, persist, now = new D
       };
     } catch { state.contribution_read_failed_at = state.checked_at; }
   }
-  if (state.challenge) {
+  for (const [field, endpoint] of [['challenge', CHALLENGE_PULL_REQUEST], ['challenge_followup', CHALLENGE_FOLLOWUP]]) {
+    if (!state[field]) continue;
     try {
-      const pr = await api(CHALLENGE_PULL_REQUEST);
-      state.challenge = {
+      const pr = await api(endpoint);
+      state[field] = {
         state: pr.merged === true ? 'merged' : ['open', 'closed'].includes(pr.state) ? pr.state : 'unknown',
         head: /^[a-f0-9]{40}$/.test(pr.head?.sha || '') ? pr.head.sha : null,
         checked_at: state.checked_at,
       };
-    } catch { state.challenge_read_failed_at = state.checked_at; }
+    } catch { state[field + '_read_failed_at'] = state.checked_at; }
   }
   if (state.tasks.some(t => t.kind === 'bot' && !t.receipt_id)) {
     try {
