@@ -102,18 +102,12 @@ export async function work(state, { request: api = request, persist, now = new D
     state.finished = true; await persist(state); return publicSummary(state);
   }
   let evidence = null;
-  if (state.tasks.some(t => t.kind === 'integration')) {
-    try {
-      const pr = await api(PULL_REQUEST);
-      state.contribution = {
-        state: pr.merged === true ? 'merged' : ['open', 'closed'].includes(pr.state) ? pr.state : 'unknown',
-        head: /^[a-f0-9]{40}$/.test(pr.head?.sha || '') ? pr.head.sha : null,
-        checked_at: state.checked_at,
-      };
-    } catch { state.contribution_read_failed_at = state.checked_at; }
-  }
-  for (const [field, endpoint] of [['challenge', CHALLENGE_PULL_REQUEST], ['challenge_followup', CHALLENGE_FOLLOWUP], ['challenge_merge', CHALLENGE_MERGE]]) {
-    if (!state[field]) continue;
+  const contributions = [
+    ...(state.tasks.some(t => t.kind === 'integration') ? [['contribution', PULL_REQUEST]] : []),
+    ...[['challenge', CHALLENGE_PULL_REQUEST], ['challenge_followup', CHALLENGE_FOLLOWUP], ['challenge_merge', CHALLENGE_MERGE]].filter(([field]) => state[field]),
+  ];
+  // Independent bounded GETs share one wait window even if GitHub is slow.
+  await Promise.all(contributions.map(async ([field, endpoint]) => {
     try {
       const pr = await api(endpoint);
       state[field] = {
@@ -122,7 +116,7 @@ export async function work(state, { request: api = request, persist, now = new D
         checked_at: state.checked_at,
       };
     } catch { state[field + '_read_failed_at'] = state.checked_at; }
-  }
+  }));
   if (state.tasks.some(t => t.kind === 'bot' && !t.receipt_id)) {
     try {
       const [profile, starter] = await Promise.all([api(BATTLE + 'ricepilot-zc'), api(BATTLE + 'house-starter')]);

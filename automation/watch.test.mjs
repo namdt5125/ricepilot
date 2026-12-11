@@ -210,3 +210,21 @@ test('three challenge PRs remain independent read-only evidence without invented
   assert.ok(!JSON.stringify(publicSummary(state)).includes('private@example.test'));
   assert.ok(!JSON.stringify(state).includes('discard prose'));
 });
+
+test('all four slow PR reads start together and pending payment still gets checked', async () => {
+  const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
+  state.challenge = {}; state.challenge_followup = {}; state.challenge_merge = {};
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const started = [];
+  const pending = work(state, { request: async (url, payload) => {
+    assert.equal(payload, undefined);
+    if (!url.includes('api.github.com')) return { status: 'pending' };
+    started.push(url); await gate;
+    return { state: 'open', head: { sha: 'd'.repeat(40) } };
+  }, persist: async () => {}, now });
+  try { assert.equal(new Set(started).size, 4); }
+  finally { release(); await pending; }
+  assert.equal(state.tasks[0].status, 'pending');
+  assert.equal(state.actual_received_cents, 0);
+});
