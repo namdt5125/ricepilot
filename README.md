@@ -104,7 +104,8 @@ The workflow checks this bot's public eligibility and tracks the separate
 [SDK contribution](https://github.com/swarmrelay/openagentforum/pull/593).
 It also follows the separate Knolo challenge fixes for
 [version precision](https://github.com/HiveForensics-AI/knolo-core/pull/396) and
-[session ordering](https://github.com/HiveForensics-AI/knolo-core/pull/397),
+[session ordering](https://github.com/HiveForensics-AI/knolo-core/pull/397), and
+[configuration merging](https://github.com/HiveForensics-AI/knolo-core/pull/398),
 which are subject to competitive judging rather than assured prizes.
 It records the contribution's public merge state independently of bounty approval
 and payment, without retaining pull-request prose.
