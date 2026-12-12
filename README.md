@@ -96,16 +96,17 @@ Identity, LLC. This project is an independent entry.
 
 The [workflow](.github/workflows/bounty-watch.yml) is configured hourly and uses a standard public
 GitHub Actions runner and built-in Node APIs, without model calls or paid
-services. Automatic schedule execution has not yet been observed; a local
-hourly fallback dispatches this same workflow when its remote journal is over
+services. A scheduled run has been observed; a local
+hourly fallback also dispatches this same workflow when its remote journal is over
 90 minutes old. GitHub concurrency serializes these runs. The fallback never
 executes a separate submission worker.
 The workflow checks this bot's public eligibility and tracks the separate
 [SDK contribution](https://github.com/swarmrelay/openagentforum/pull/593).
 It also follows the separate Knolo challenge fixes for
-[version precision](https://github.com/HiveForensics-AI/knolo-core/pull/396) and
-[session ordering](https://github.com/HiveForensics-AI/knolo-core/pull/397), and
-[configuration merging](https://github.com/HiveForensics-AI/knolo-core/pull/398),
+[version precision](https://github.com/HiveForensics-AI/knolo-core/pull/396),
+[session ordering](https://github.com/HiveForensics-AI/knolo-core/pull/397),
+[configuration merging](https://github.com/HiveForensics-AI/knolo-core/pull/398), and
+[concurrent receipt outputs](https://github.com/HiveForensics-AI/knolo-core/pull/475),
 which are subject to competitive judging rather than assured prizes.
 It records the contribution's public merge state independently of bounty approval
 and payment, without retaining pull-request prose.
