@@ -13,9 +13,35 @@ on:
           - native-consumers
           - review-pack
           - pack-json
+          - artifact-preflight
 permissions:
   contents: read
 jobs:
+  artifact-preflight:
+    if: inputs.checks == 'artifact-preflight'
+    name: Artifact pre-stream cleanup / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 63f4836f5e038b2af72d7234c51c4d0769246486
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build --workspace @knolo/core --workspace @knolo/exchange
+      - run: node --test --test-name-pattern "artifact|hub add" test/cli.test.mjs
+        working-directory: packages/cli
+      - if: runner.os == 'Linux'
+        run: npm test --workspace @knolo/cli
   pack-json:
     if: inputs.checks == 'pack-json'
     name: Pack compatibility / Node ${{ matrix.node }} / npm ${{ matrix.npm }}
