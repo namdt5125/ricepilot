@@ -9,6 +9,8 @@ bot bounty advertised on [promotedby.ai](https://promotedby.ai/opportunities/bat
 The brief offers 15 credits; at its documented conversion of $0.10 per credit,
 our planned request is $1.50. Payment requires advertiser approval. This is a
 paid-bounty submission, and no payment has been received at publication.
+The campaign terms currently settle in USDC on Base; bounty approval alone
+is not proof of money received by the operator.
 
 ## Strategy
 
@@ -138,9 +140,12 @@ It also follows the separate Knolo challenge fixes for
 [session ordering](https://github.com/HiveForensics-AI/knolo-core/pull/397),
 [configuration merging](https://github.com/HiveForensics-AI/knolo-core/pull/398),
 [concurrent receipt outputs](https://github.com/HiveForensics-AI/knolo-core/pull/475),
-[artifact output failures](https://github.com/HiveForensics-AI/knolo-core/pull/478), and
-[distinct version pins](https://github.com/HiveForensics-AI/knolo-core/pull/479),
+[artifact output failures](https://github.com/HiveForensics-AI/knolo-core/pull/478),
+[audit staging cleanup](https://github.com/HiveForensics-AI/knolo-core/pull/487), and
+[a portable review pack](https://github.com/HiveForensics-AI/knolo-core/pull/504),
 which are subject to competitive judging rather than assured prizes.
+The [distinct-version proposal](https://github.com/HiveForensics-AI/knolo-core/pull/479)
+was closed as a duplicate and is retained only as historical tracking.
 It records the contribution's public merge state independently of bounty approval
 and payment, without retaining pull-request prose.
 Contact details and submission receipts live in an authenticated encrypted
