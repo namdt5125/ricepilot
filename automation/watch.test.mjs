@@ -190,6 +190,7 @@ test('challenge summaries exclude private fields and challenge endpoints reject 
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/475', { message: 'never send' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/478', { message: 'never send' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/479', { message: 'never send' }), /Read-only/);
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/487', { message: 'never send' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/399'), /Unsupported origin/);
 });
 
@@ -214,12 +215,13 @@ test('three challenge PRs remain independent read-only evidence without invented
   assert.ok(!JSON.stringify(state).includes('discard prose'));
 });
 
-test('all seven slow PR reads start together and pending payment still gets checked', async () => {
+test('all eight slow PR reads start together and pending payment still gets checked', async () => {
   const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
   state.challenge = {}; state.challenge_followup = {}; state.challenge_merge = {};
   state.challenge_publish = { contact: 'private@example.test' };
   state.challenge_download = { contact: 'private@example.test' };
   state.challenge_versions = { contact: 'private@example.test' };
+  state.challenge_audit = { contact: 'private@example.test' };
   assert.ok(!JSON.stringify(publicSummary(state)).includes('private@example.test'));
   let release;
   const gate = new Promise(resolve => { release = resolve; });
@@ -230,11 +232,12 @@ test('all seven slow PR reads start together and pending payment still gets chec
     started.push(url); await gate;
     return { state: 'open', head: { sha: 'd'.repeat(40) } };
   }, persist: async () => {}, now });
-  try { assert.equal(new Set(started).size, 7); }
+  try { assert.equal(new Set(started).size, 8); }
   finally { release(); await pending; }
   assert.equal(state.tasks[0].status, 'pending');
   assert.equal(state.actual_received_cents, 0);
   assert.equal(state.challenge_publish.state, 'open');
   assert.equal(state.challenge_download.state, 'open');
   assert.equal(state.challenge_versions.state, 'open');
+  assert.equal(state.challenge_audit.state, 'open');
 });

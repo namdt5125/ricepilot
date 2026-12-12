@@ -9,6 +9,7 @@ on:
           - snapshots
           - full
           - portable
+          - audit-staging
 permissions:
   contents: read
 jobs:
@@ -104,3 +105,25 @@ jobs:
       - run: npm run build --workspace @knolo/exchange
       - run: node --test --test-name-pattern "${{ matrix.pattern }}" ${{ matrix.test }}
         working-directory: packages/cli
+  audit-staging:
+    if: inputs.checks == 'audit-staging'
+    name: Node 20 / audit staging / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 015ec1ad354fc0b185afe27bcd7eec68418bd328
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build --workspace @knolo/core
+      - run: npm test --workspace @knolo/tools
