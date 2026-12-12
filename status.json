@@ -50,6 +50,11 @@
     "head": "06b9ce75f3153b8f618309b3fb0b5bf5118b945f",
     "checked_at": "2026-12-12T15:13:20.049Z"
   },
+  "challenge_npm": {
+    "state": "open",
+    "head": "62cdf22b3a11cec1d978a3b168ce61306a79e4c7",
+    "checked_at": "2026-12-12T15:30:38.860Z"
+  },
   "tasks": [
     {
       "kind": "bot",
