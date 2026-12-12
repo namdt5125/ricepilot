@@ -13,7 +13,8 @@ const CHALLENGE_PULL_REQUEST = 'https://api.github.com/repos/HiveForensics-AI/kn
 const CHALLENGE_FOLLOWUP = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/397';
 const CHALLENGE_MERGE = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/398';
 const CHALLENGE_PUBLISH = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/475';
-const contributionEndpoints = new Set([PULL_REQUEST, CHALLENGE_PULL_REQUEST, CHALLENGE_FOLLOWUP, CHALLENGE_MERGE, CHALLENGE_PUBLISH]);
+const CHALLENGE_DOWNLOAD = 'https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/478';
+const contributionEndpoints = new Set([PULL_REQUEST, CHALLENGE_PULL_REQUEST, CHALLENGE_FOLLOWUP, CHALLENGE_MERGE, CHALLENGE_PUBLISH, CHALLENGE_DOWNLOAD]);
 const statuses = new Set(['pending', 'accepted', 'rejected', 'paid']);
 const submissionId = value => typeof value === 'string' && /^sub_[a-zA-Z0-9_-]{3,80}$/.test(value);
 const cents = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -89,6 +90,8 @@ export function publicSummary(state) {
       head: state.challenge_merge.head, checked_at: state.challenge_merge.checked_at } : null,
     challenge_publish: state.challenge_publish ? { state: state.challenge_publish.state,
       head: state.challenge_publish.head, checked_at: state.challenge_publish.checked_at } : null,
+    challenge_download: state.challenge_download ? { state: state.challenge_download.state,
+      head: state.challenge_download.head, checked_at: state.challenge_download.checked_at } : null,
     tasks: state.tasks.map(t => ({ kind: t.kind, status: t.status || 'waiting' })),
     payout_destination_supplied: Boolean(state.payout_destination_supplied),
     finished: Boolean(state.finished) };
@@ -107,7 +110,7 @@ export async function work(state, { request: api = request, persist, now = new D
   let evidence = null;
   const contributions = [
     ...(state.tasks.some(t => t.kind === 'integration') ? [['contribution', PULL_REQUEST]] : []),
-    ...[['challenge', CHALLENGE_PULL_REQUEST], ['challenge_followup', CHALLENGE_FOLLOWUP], ['challenge_merge', CHALLENGE_MERGE], ['challenge_publish', CHALLENGE_PUBLISH]].filter(([field]) => state[field]),
+    ...[['challenge', CHALLENGE_PULL_REQUEST], ['challenge_followup', CHALLENGE_FOLLOWUP], ['challenge_merge', CHALLENGE_MERGE], ['challenge_publish', CHALLENGE_PUBLISH], ['challenge_download', CHALLENGE_DOWNLOAD]].filter(([field]) => state[field]),
   ];
   // Independent bounded GETs share one wait window even if GitHub is slow.
   await Promise.all(contributions.map(async ([field, endpoint]) => {
