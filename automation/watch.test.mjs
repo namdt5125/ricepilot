@@ -153,9 +153,10 @@ test('a failed contribution status read preserves the prior observation and chec
   assert.equal(state.tasks[0].status, 'accepted');
 });
 
-test('a challenge merge is followed read-only and never creates a prize or a duplicate submission', async () => {
+test('a challenge merge clears a failed read and never creates a prize or a duplicate submission', async () => {
   const state = fixture(); state.tasks = [];
   state.challenge = { state: 'open', head: 'a'.repeat(40), checked_at: 'previous' };
+  state.challenge_read_failed_at = 'previous failure';
   const calls = [];
   await work(state, { request: async (url, payload) => {
     calls.push(url); assert.equal(payload, undefined);
@@ -163,9 +164,39 @@ test('a challenge merge is followed read-only and never creates a prize or a dup
   }, persist: async () => {}, now });
   assert.deepEqual(calls, ['https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/396']);
   assert.equal(state.challenge.state, 'merged');
+  assert.equal(state.challenge_read_failed_at, undefined);
   assert.equal(state.actual_received_cents, 0);
   assert.equal(state.finished, undefined);
   assert.ok(!JSON.stringify(state).includes('discard challenge prose'));
+});
+
+test('the ephemeral GitHub read token never goes to bounty providers or unlisted endpoints', async t => {
+  const originalFetch = globalThis.fetch, previousToken = process.env.RICEPILOT_GITHUB_TOKEN;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (previousToken === undefined) delete process.env.RICEPILOT_GITHUB_TOKEN;
+    else process.env.RICEPILOT_GITHUB_TOKEN = previousToken;
+  });
+  process.env.RICEPILOT_GITHUB_TOKEN = 'sentinel-read-token';
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  await request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/504');
+  assert.equal(calls[0].options.method, 'GET');
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer sentinel-read-token');
+  assert.equal(calls[0].options.redirect, 'error');
+  await request('https://api.battle.training/api/bots/ricepilot-zc');
+  await request('https://promotedby.ai/api/v1/submissions', { dry_run: true });
+  for (const call of calls.slice(1)) assert.equal(call.options.headers.Authorization, undefined);
+  const count = calls.length;
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/504', { body: 'refuse' }), /Read-only/);
+  await assert.rejects(request('https://api.github.com/repos/other/repo/pulls/1'), /Unsupported origin/);
+  assert.equal(calls.length, count);
+  delete process.env.RICEPILOT_GITHUB_TOKEN;
+  await request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/504');
+  assert.equal(calls.at(-1).options.headers.Authorization, undefined);
 });
 
 test('an unavailable challenge preserves its prior state while pending bounty checks continue', async () => {

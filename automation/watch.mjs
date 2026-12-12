@@ -48,6 +48,8 @@ export async function request(url, payload) {
   const stop = AbortSignal.timeout(25_000);
   const response = await fetch(url, { method: payload ? 'POST' : 'GET',
     headers: { Accept: 'application/json', 'User-Agent': 'RicePilot/1.0 documented bounty workflow',
+      ...(contributionEndpoints.has(url) && process.env.RICEPILOT_GITHUB_TOKEN
+        ? { Authorization: `Bearer ${process.env.RICEPILOT_GITHUB_TOKEN}` } : {}),
       ...(payload ? { 'Content-Type': 'application/json' } : {}) },
     body: payload ? JSON.stringify(payload) : undefined, redirect: 'error', credentials: 'omit', signal: stop });
   if (!response.ok) { await response.body?.cancel(); throw new Error('Bounty API refused request'); }
@@ -130,6 +132,7 @@ export async function work(state, { request: api = request, persist, now = new D
         head: /^[a-f0-9]{40}$/.test(pr.head?.sha || '') ? pr.head.sha : null,
         checked_at: state.checked_at,
       };
+      delete state[field + '_read_failed_at'];
     } catch { state[field + '_read_failed_at'] = state.checked_at; }
   }));
   if (state.tasks.some(t => t.kind === 'bot' && !t.receipt_id)) {

@@ -31,6 +31,7 @@ jobs:
         env:
           RICEPILOT_STATE_DIRECTORY: ${{ github.workspace }}/ledger
           RICEPILOT_STATE_KEY: ${{ secrets.RICEPILOT_STATE_KEY }}
+          RICEPILOT_GITHUB_TOKEN: ${{ github.token }}
         run: node source/automation/watch.mjs
       - name: Finish after the operating window or verified success
         if: steps.watch.outputs.finished == 'true'
