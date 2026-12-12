@@ -144,6 +144,8 @@ It also follows the separate Knolo challenge fixes for
 [audit staging cleanup](https://github.com/HiveForensics-AI/knolo-core/pull/487), and
 [a portable review pack](https://github.com/HiveForensics-AI/knolo-core/pull/504),
 which are subject to competitive judging rather than assured prizes.
+It also tracks [npm 10/12 packaging-test compatibility](https://github.com/HiveForensics-AI/knolo-core/pull/572)
+as part of the same entrant's combined challenge work.
 The [distinct-version proposal](https://github.com/HiveForensics-AI/knolo-core/pull/479)
 was closed as a duplicate and is retained only as historical tracking.
 It records the contribution's public merge state independently of bounty approval
