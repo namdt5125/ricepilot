@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-12T04:45:24.897Z",
+  "checked_at": "2026-12-12T06:57:51.555Z",
   "deadline": "2027-01-11T00:15:00+07:00",
   "additional_cash_spent_cents": 0,
   "actual_received_cents": 0,
   "stop_profit_cents": 2500,
-  "bot_ranked_sets": 55,
+  "bot_ranked_sets": 59,
   "contribution": {
     "state": "open",
     "head": "5fe3567a89034796ba878e9625ad2a219c4d9258",
