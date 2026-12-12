@@ -1,59 +1,64 @@
 {
-  "checked_at": "2026-12-12T15:30:56.916Z",
+  "checked_at": "2026-12-12T16:46:04.246Z",
   "deadline": "2027-01-11T00:15:00+07:00",
   "additional_cash_spent_cents": 0,
   "actual_received_cents": 0,
   "stop_profit_cents": 2500,
-  "bot_ranked_sets": 70,
+  "bot_ranked_sets": 76,
   "contribution": {
     "state": "open",
     "head": "5fe3567a89034796ba878e9625ad2a219c4d9258",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge": {
     "state": "merged",
     "head": "6a9bac2134d48a2c2b7ebb7c14275b1c8d75ad60",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_followup": {
     "state": "merged",
     "head": "283e54b25995d547c6fb9996b354079afc2ee997",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_merge": {
     "state": "merged",
     "head": "78e5792c52232e577b7ce5b1db61bf4da347df9e",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_publish": {
-    "state": "open",
+    "state": "merged",
     "head": "70af06b1b971edf38badd24dac9bc79368f55ad4",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_download": {
-    "state": "open",
+    "state": "merged",
     "head": "4a6b83626c2932219da8f0336fc3666275d69808",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_versions": {
     "state": "closed",
     "head": "29d949422d8363a334894bf00cc076c94629a71b",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_audit": {
     "state": "merged",
     "head": "015ec1ad354fc0b185afe27bcd7eec68418bd328",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_pack": {
     "state": "open",
     "head": "06b9ce75f3153b8f618309b3fb0b5bf5118b945f",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "challenge_npm": {
     "state": "open",
     "head": "62cdf22b3a11cec1d978a3b168ce61306a79e4c7",
-    "checked_at": "2026-12-12T15:30:56.916Z"
+    "checked_at": "2026-12-12T16:46:04.246Z"
+  },
+  "challenge_preflight": {
+    "state": "open",
+    "head": "63f4836f5e038b2af72d7234c51c4d0769246486",
+    "checked_at": "2026-12-12T16:46:04.246Z"
   },
   "tasks": [
     {
