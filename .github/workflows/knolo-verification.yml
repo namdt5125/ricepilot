@@ -27,7 +27,7 @@ jobs:
           - source: PR478
             revision: 4a6b83626c2932219da8f0336fc3666275d69808
           - source: combined
-            revision: f0cbdcc0d5485f739ef94789f7ffaa44ce5ba05c
+            revision: 60c54bbddfb78ccb09d3820005292d65ff6e8c38
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: namdt5125/knolo-core
-          ref: f0cbdcc0d5485f739ef94789f7ffaa44ce5ba05c
+          ref: 60c54bbddfb78ccb09d3820005292d65ff6e8c38
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
