@@ -106,8 +106,9 @@ It also follows the separate Knolo challenge fixes for
 [version precision](https://github.com/HiveForensics-AI/knolo-core/pull/396),
 [session ordering](https://github.com/HiveForensics-AI/knolo-core/pull/397),
 [configuration merging](https://github.com/HiveForensics-AI/knolo-core/pull/398),
-[concurrent receipt outputs](https://github.com/HiveForensics-AI/knolo-core/pull/475), and
-[artifact output failures](https://github.com/HiveForensics-AI/knolo-core/pull/478),
+[concurrent receipt outputs](https://github.com/HiveForensics-AI/knolo-core/pull/475),
+[artifact output failures](https://github.com/HiveForensics-AI/knolo-core/pull/478), and
+[distinct version pins](https://github.com/HiveForensics-AI/knolo-core/pull/479),
 which are subject to competitive judging rather than assured prizes.
 It records the contribution's public merge state independently of bounty approval
 and payment, without retaining pull-request prose.
