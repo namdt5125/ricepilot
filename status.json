@@ -25,6 +25,11 @@
     "head": "78e5792c52232e577b7ce5b1db61bf4da347df9e",
     "checked_at": "2026-12-12T01:35:55.114Z"
   },
+  "challenge_publish": {
+    "state": "open",
+    "head": "70af06b1b971edf38badd24dac9bc79368f55ad4",
+    "checked_at": "2026-12-12T01:48:37.511Z"
+  },
   "tasks": [
     {
       "kind": "bot",
