@@ -10,6 +10,7 @@ on:
           - full
           - portable
           - audit-staging
+          - native-consumers
 permissions:
   contents: read
 jobs:
@@ -127,3 +128,29 @@ jobs:
       - run: npm ci
       - run: npm run build --workspace @knolo/core
       - run: npm test --workspace @knolo/tools
+  native-consumers:
+    if: inputs.checks == 'native-consumers'
+    name: Node 20 / consumer suites / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 015ec1ad354fc0b185afe27bcd7eec68418bd328
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm test --workspace @knolo/core
+      - run: npm run build --workspace @knolo/box
+      - run: npm test --workspace @knolo/cli
+      - run: npm test --workspace @knolo/mcp
+      - run: npm test --workspace @knolo/box
+      - run: node --test .github/workflows/test/node-platform-unit-tests.test.mjs
