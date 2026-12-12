@@ -12,7 +12,7 @@ paid-bounty submission, and no payment has been received at publication.
 
 ## Strategy
 
-The v2 source drafts three MBTs and uses their longer-range cannons to hold ground.
+The current source drafts three MBTs and uses their longer-range cannons to hold ground.
 It builds one four-connected breadth-first distance field per objective during
 initialization. Each hull chooses an objective by marginal weight, route distance,
 current occupancy, and how many teammates have already chosen it. This separates
@@ -21,10 +21,37 @@ the squad across objectives while retaining defenders already in position.
 Movement samples sixteen headings against the distance field, rejects short
 paths through impassable terrain, and penalizes friendly congestion. Gun orders
 use that hull's visible contacts and estimate motion during projectile flight.
-Tank cannons skip airborne contacts they cannot hit. Empty guns stop firing;
+Tank cannons skip airborne contacts they cannot hit. V3 also withholds a shot
+when another friendly ground hull lies between the shooter and aim point.
+Empty guns stop firing;
 automatic resupply is not implemented in this version.
 There are no model calls, network calls, paid dependencies, or copied starter
 controller code in `controller.js`.
+
+## V3 friendly-fire validation, 2026-12-12
+
+Current `s3.0.1` rules allow shells to hit friendly ground hulls. The V3 fix
+checks the firing lane before emitting a shot; it preserves V2 navigation and draft.
+The SDK and rules were fetched again and matched the recorded versions.
+
+A prespecified 288-game-per-controller screen improved wins from 227 to 249.
+Independent confirmation used 32 different seeds, both sides and nine opponents:
+
+| Controller | Wins | Losses | Draws | Elimination losses | Direct friendly hits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 | 406 | 166 | 4 | 38 | 618 |
+| V3 | 453 | 119 | 4 | 20 | 8 |
+
+Starter points rose from 52/64 to 62/64; neither phase had a controller exception.
+Both phases passed the frozen guard: at least four more points overall, starter
+points no lower, elimination losses no higher, and zero exceptions. These are
+local results, not a live win rate. Moving allies can still enter a firing lane.
+
+[Confirmation results](validation/friendly-lane-confirm-results.json) and
+[screen results](validation/friendly-lane-screen-results.json) include source,
+SDK and starter hashes. After downloading the SDK and starter as below, reproduce
+with `node validation/friendly-lane-compare.mjs confirm` (or `screen`).
+The [V2 source](validation/controller-v2.js) preserves the historical comparison.
 
 ## V2 local validation, 2026-12-11
 
@@ -50,7 +77,7 @@ The [results and input hashes](validation/v2-local-results.json),
 `starter-controller.js`, then run `node validation/compare.mjs`.
 The script checks the SDK, starter and controller hashes before running.
 
-Active version `v2-flow-mbt` passed the server's `s3.0.1` smoke tests on nature,
+Historical version `v2-flow-mbt` passed the server's `s3.0.1` smoke tests on nature,
 city and bridge maps: zero failures, exceptions or timeouts, and at most one
 interrupt budget unit per tick. Ranked performance still needs to accumulate.
 

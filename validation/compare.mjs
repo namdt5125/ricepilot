@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const expected = JSON.parse(read('./v2-local-results.json'));
-const baseline = read('./controller-v1.js'), candidate = read('../controller.js');
+const baseline = read('./controller-v1.js'), candidate = read('./controller-v2.js');
 assert.equal(hash(baseline), expected.baseline_sha256);
 assert.equal(hash(candidate), expected.candidate_sha256);
 assert.equal(hash(read('../sdk/arena-sim.mjs')), expected.sdk_sha256, 'SDK changed; use the recorded version');

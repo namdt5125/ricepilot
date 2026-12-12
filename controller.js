@@ -74,7 +74,14 @@ globalThis.controller = {
         const leadY = enemy.y + Math.sin(enemy.heading * TAU / 4096) * enemy.speed * travel;
         const aim = [Math.round(leadX), Math.round(leadY)];
         order.aimAt = aim;
-        if (u.reload === 0 && Math.abs(diff(u.turret, angle(aim[0] - u.x, aim[1] - u.y))) <= spec.gun.aimTolerance) order.fire = aim;
+        const shotX = aim[0] - u.x, shotY = aim[1] - u.y;
+        const shotLength2 = shotX * shotX + shotY * shotY;
+        const blockedShot = live.some(friend => {
+          if (friend.id === u.id || R.units[friend.kind].air) return false;
+          const t = ((friend.x - u.x) * shotX + (friend.y - u.y) * shotY) / shotLength2;
+          return t > 0 && t < 1 && Math.hypot(friend.x - u.x - t * shotX, friend.y - u.y - t * shotY) < R.units[friend.kind].radius + F * 0.2;
+        });
+        if (!blockedShot && u.reload === 0 && Math.abs(diff(u.turret, angle(aim[0] - u.x, aim[1] - u.y))) <= spec.gun.aimTolerance) order.fire = aim;
       }
       if (o.canMove && distance(u, g) > Math.max(F, g.radius * 0.55)) {
         // Sample short safe routes against the distance field and friendly congestion.

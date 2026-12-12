@@ -1,0 +1,85 @@
+{
+  "phase": "confirm",
+  "seeds": 32,
+  "baseSeed": 3730159471,
+  "games_per_variant": 576,
+  "baseline_sha256": "9b7e0447cbdd306777ee9477d4081539d8ca58a9b538f4e496df91ae19c37cae",
+  "candidate_sha256": "450bd0d56e90a6ba02638758f26e140ea072897c98c1638c7061919bb81a1123",
+  "criterion": "At least four more points overall; starter points no lower; elimination losses no higher; zero exceptions. Screen pass requires independent confirmation before any upload.",
+  "baseline": {
+    "wins": 406,
+    "losses": 166,
+    "draws": 4,
+    "eliminated": 38,
+    "friendly_hits": 618,
+    "friendly_damage": 24694
+  },
+  "candidate": {
+    "wins": 453,
+    "losses": 119,
+    "draws": 4,
+    "eliminated": 20,
+    "friendly_hits": 8,
+    "friendly_damage": 328
+  },
+  "opponents": {
+    "starter": {
+      "baseline": 52,
+      "candidate": 62,
+      "improved": 10,
+      "regressed": 0
+    },
+    "brawler": {
+      "baseline": 53,
+      "candidate": 60,
+      "improved": 7,
+      "regressed": 0
+    },
+    "hunter": {
+      "baseline": 51,
+      "candidate": 53,
+      "improved": 3,
+      "regressed": 1
+    },
+    "flow-tanks": {
+      "baseline": 32,
+      "candidate": 40,
+      "improved": 8,
+      "regressed": 0
+    },
+    "hunter-tanks": {
+      "baseline": 36,
+      "candidate": 45,
+      "improved": 9,
+      "regressed": 0
+    },
+    "mixed-flow": {
+      "baseline": 40,
+      "candidate": 46,
+      "improved": 6,
+      "regressed": 0
+    },
+    "baseline-flow": {
+      "baseline": 48,
+      "candidate": 49,
+      "improved": 1,
+      "regressed": 0
+    },
+    "hunter-air": {
+      "baseline": 45,
+      "candidate": 47,
+      "improved": 2,
+      "regressed": 0
+    },
+    "hunter-mixed-air": {
+      "baseline": 51,
+      "candidate": 53,
+      "improved": 3,
+      "regressed": 1
+    }
+  },
+  "exceptions": 0,
+  "pass": true,
+  "sdk_sha256": "e1bb4b8845628237f9a420ae9f248d3b99ba227094936a4769385b6d78c8184a",
+  "starter_sha256": "3751398937e00b8d5c7124b9e7aa5c7ed83abcf51c050c010fcda65597237082"
+}
