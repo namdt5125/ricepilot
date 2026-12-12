@@ -53,6 +53,10 @@ SDK and starter hashes. After downloading the SDK and starter as below, reproduc
 with `node validation/friendly-lane-compare.mjs confirm` (or `screen`).
 The [V2 source](validation/controller-v2.js) preserves the historical comparison.
 
+Active `v3-friendly-lanes` (`ver_ad5411b21c2e`) passed server smoke tests on
+nature, city and bridge maps with no failures, exceptions or timeouts and a
+peak per-tick budget of one interrupt unit. It is queued for ranked matches.
+
 ## V2 local validation, 2026-12-11
 
 Paired local simulation with the official SDK and current `s3.0.1` rules,
