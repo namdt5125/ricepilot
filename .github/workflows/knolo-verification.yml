@@ -1,9 +1,18 @@
 name: Knolo contribution verification
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        type: choice
+        default: snapshots
+        options:
+          - snapshots
+          - full
 permissions:
   contents: read
 jobs:
   verify:
+    if: inputs.checks != 'full'
     name: Node 20 / ${{ matrix.source }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -40,3 +49,25 @@ jobs:
         run: npm test --workspace @knolo/cli
       - name: Test Box
         run: npm test --workspace @knolo/box
+  full:
+    if: inputs.checks == 'full'
+    name: Combined / upstream test gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: f0cbdcc0d5485f739ef94789f7ffaa44ce5ba05c
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run release:check
+      - run: npm run format:check:all
+      - run: npm run test:rust
+      - run: npm test
+      - run: npm run trustbench:test
+      - run: npm run smoke:v5
