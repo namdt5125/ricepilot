@@ -11,6 +11,7 @@ on:
           - portable
           - audit-staging
           - native-consumers
+          - review-pack
 permissions:
   contents: read
 jobs:
@@ -154,3 +155,35 @@ jobs:
       - run: npm test --workspace @knolo/mcp
       - run: npm test --workspace @knolo/box
       - run: node --test .github/workflows/test/node-platform-unit-tests.test.mjs
+  review-pack:
+    if: inputs.checks == 'review-pack'
+    name: Node 20 / portable review pack / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 06b9ce75f3153b8f618309b3fb0b5bf5118b945f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build --workspace @knolo/core
+      - run: npm run build --workspace @knolo/box
+      - name: Rebuild only the original public notes
+        run: node ../../packages/box/bin/knolo-box.mjs build --config box.config.json
+        working-directory: examples/atomic-output-review
+      - name: Check publication without overrides
+        run: node ../../packages/box/bin/knolo-box.mjs export --config box.config.json --out work/export --scope files --license Apache-2.0
+        working-directory: examples/atomic-output-review
+      - name: Compare rebuilt bytes with the committed image
+        run: node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; const dir='examples/atomic-output-review/'; assert.deepEqual(readFileSync(dir+'work/export/files.v5'),readFileSync(dir+'review.v5'));"
+      - run: node packages/cli/bin/knolo.mjs receipt verify examples/atomic-output-review/review.receipt.json --pack examples/atomic-output-review/review.v5
+      - run: node packages/cli/bin/knolo.mjs receipt cite examples/atomic-output-review/review.receipt.json --pack examples/atomic-output-review/review.v5
