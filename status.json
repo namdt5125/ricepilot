@@ -35,6 +35,11 @@
     "head": "4a6b83626c2932219da8f0336fc3666275d69808",
     "checked_at": "2026-12-12T02:05:08.660Z"
   },
+  "challenge_versions": {
+    "state": "open",
+    "head": "29d949422d8363a334894bf00cc076c94629a71b",
+    "checked_at": "2026-12-12T02:46:29.640Z"
+  },
   "tasks": [
     {
       "kind": "bot",
