@@ -40,6 +40,11 @@
     "head": "29d949422d8363a334894bf00cc076c94629a71b",
     "checked_at": "2026-12-12T03:03:08.499Z"
   },
+  "challenge_audit": {
+    "state": "open",
+    "head": "015ec1ad354fc0b185afe27bcd7eec68418bd328",
+    "checked_at": "2026-12-12T03:55:47.521Z"
+  },
   "tasks": [
     {
       "kind": "bot",
