@@ -12,9 +12,37 @@ on:
           - audit-staging
           - native-consumers
           - review-pack
+          - pack-json
 permissions:
   contents: read
 jobs:
+  pack-json:
+    if: inputs.checks == 'pack-json'
+    name: Pack compatibility / Node ${{ matrix.node }} / npm ${{ matrix.npm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - node: '20'
+            npm: '10.9.11'
+          - node: '26'
+            npm: '12.2.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 62cdf22b3a11cec1d978a3b168ce61306a79e4c7
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --global npm@${{ matrix.npm }}
+      - run: npm ci
+      - run: npm run build --workspace @knolo/core --workspace @knolo/exchange
+      - run: npm test --workspace @knolo/cli --workspace create-knolo-app
   verify:
     if: inputs.checks == 'snapshots'
     name: Node 20 / ${{ matrix.source }}
