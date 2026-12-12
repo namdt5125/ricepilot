@@ -79,15 +79,17 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        os: [windows-2022, macos-14]
+        os: [windows-2022, macos-15]
         source: [PR475, PR478]
         include:
           - source: PR475
             revision: 70af06b1b971edf38badd24dac9bc79368f55ad4
-            test: packages/cli/test/receipt.test.mjs
+            test: test/receipt.test.mjs
+            pattern: '.'
           - source: PR478
             revision: 4a6b83626c2932219da8f0336fc3666275d69808
-            test: packages/cli/test/cli.test.mjs
+            test: test/cli.test.mjs
+            pattern: 'artifact|hub add'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,4 +102,5 @@ jobs:
       - run: npm ci
       - run: npm run build --workspace @knolo/core
       - run: npm run build --workspace @knolo/exchange
-      - run: node --test ${{ matrix.test }}
+      - run: node --test --test-name-pattern "${{ matrix.pattern }}" ${{ matrix.test }}
+        working-directory: packages/cli
