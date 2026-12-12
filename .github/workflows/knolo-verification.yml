@@ -53,14 +53,14 @@ jobs:
         run: npm test --workspace @knolo/box
   full:
     if: inputs.checks == 'full'
-    name: Combined / upstream test gate
+    name: Current upstream plus active contributions / full test gate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           repository: namdt5125/knolo-core
-          ref: 60c54bbddfb78ccb09d3820005292d65ff6e8c38
+          ref: 7368ff9eedfd67949a79d0b8c2385ba0bea73325
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
