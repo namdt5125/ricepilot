@@ -296,3 +296,8 @@ jobs:
         run: node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; const dir='examples/atomic-output-review/'; assert.deepEqual(readFileSync(dir+'work/export/files.v5'),readFileSync(dir+'review.v5'));"
       - run: node packages/cli/bin/knolo.mjs receipt verify examples/atomic-output-review/review.receipt.json --pack examples/atomic-output-review/review.v5
       - run: node packages/cli/bin/knolo.mjs receipt cite examples/atomic-output-review/review.receipt.json --pack examples/atomic-output-review/review.v5
+      - name: Prepare a separate consumer with published packages only
+        run: node -e "const fs=require('node:fs');fs.mkdirSync('published-consumer',{recursive:true});fs.writeFileSync('published-consumer/package.json',JSON.stringify({private:true,dependencies:{'@knolo/cli':'6.2.11','@knolo/core':'6.2.4','@knolo/mcp':'0.2.4','@knolo/tools':'0.2.2'},overrides:{'@knolo/core':'6.2.4','@knolo/tools':'0.2.2'}}));"
+      - run: npm install --prefix published-consumer --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+      - run: node published-consumer/node_modules/@knolo/cli/bin/knolo.mjs receipt verify examples/atomic-output-review/review.receipt.json --pack examples/atomic-output-review/review.v5
+      - run: node published-consumer/node_modules/@knolo/cli/bin/knolo.mjs receipt cite examples/atomic-output-review/review.receipt.json --pack examples/atomic-output-review/review.v5
