@@ -24,6 +24,18 @@ const statuses = new Set(['pending', 'accepted', 'rejected', 'paid']);
 const submissionId = value => typeof value === 'string' && /^sub_[a-zA-Z0-9_-]{3,80}$/.test(value);
 const cents = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 
+function providerDetail(value) {
+  return Object.fromEntries(['code', 'reason', 'error', 'how_to_get_paid']
+    .filter(field => typeof value?.[field] === 'string')
+    .map(field => [field, value[field].slice(0, 2000)]));
+}
+
+function preflightFailure(phase, error, at) {
+  return { phase, at,
+    ...(Number.isInteger(error?.http_status) ? { http_status: error.http_status } : {}),
+    provider_detail: providerDetail(error?.provider_detail) };
+}
+
 function keyBytes(key) {
   const decoded = Buffer.from(key || '', 'base64');
   if (decoded.length !== 32) throw new Error('Invalid state key');
@@ -54,7 +66,18 @@ export async function request(url, payload) {
         ? { Authorization: `Bearer ${process.env.RICEPILOT_GITHUB_TOKEN}` } : {}),
       ...(payload ? { 'Content-Type': 'application/json' } : {}) },
     body: payload ? JSON.stringify(payload) : undefined, redirect: 'error', credentials: 'omit', signal: stop });
-  if (!response.ok) { await response.body?.cancel(); throw new Error('Bounty API refused request'); }
+  const failure = response.ok ? null : Object.assign(new Error('Bounty API refused request'), { http_status: response.status });
+  let result;
+  try { result = await readResponseJson(response); }
+  catch (error) { throw failure || error; }
+  if (failure) {
+    if (url.startsWith(PROMOTED)) failure.provider_detail = providerDetail(result);
+    throw failure;
+  }
+  return result;
+}
+
+async function readResponseJson(response) {
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Missing JSON body');
   const chunks = []; let size = 0;
@@ -164,15 +187,32 @@ export async function work(state, { request: api = request, persist, now = new D
     if (task.kind !== 'bot') { task.status = 'requires_operator_review'; continue; }
     if (!evidence) { task.status = 'waiting_for_bot_data'; continue; }
     if (!evidence.eligible) { task.status = 'waiting_for_100_sets_and_rating'; continue; }
-    const campaign = (await api(PROMOTED + 'opportunities/' + task.payload.campaign_id)).opportunity;
+    let campaign;
+    try { campaign = (await api(PROMOTED + 'opportunities/' + task.payload.campaign_id)).opportunity; }
+    catch (error) {
+      task.status = 'campaign_read_failed';
+      task.preflight_failure = preflightFailure('campaign', error, state.checked_at);
+      continue;
+    }
     if (campaign?.status !== 'live' || now.getTime() >= campaign.ends_at
         || (campaign.available_cents ?? campaign.remaining_cents ?? 0) < task.payload.requested_cents) {
       task.status = 'campaign_unavailable'; continue;
     }
     const payload = { ...task.payload, dry_run: true,
       summary: `Original RicePilot controller and public source with paid-bounty disclosure. Bot https://battle.training/bots/ricepilot-zc; ${evidence.sets} public ranked sets across versions. Active ${evidence.ours.label}: rating ${evidence.ours.rating}, score ${evidence.ours.score}; house-starter rating ${evidence.theirs.rating}, score ${evidence.theirs.score}. Request 15 credits at $0.10 = $1.50, per brief.` };
-    const check = await api(PROMOTED + 'submissions', payload);
-    if (check.ok !== true || check.dry_run !== true) { task.status = 'dry_run_refused'; continue; }
+    let check;
+    try { check = await api(PROMOTED + 'submissions', payload); }
+    catch (error) {
+      task.status = 'dry_run_failed';
+      task.preflight_failure = preflightFailure('dry_run', error, state.checked_at);
+      continue;
+    }
+    if (check.ok !== true || check.dry_run !== true) {
+      task.status = 'dry_run_refused';
+      task.preflight_failure = { phase: 'dry_run', at: state.checked_at, provider_detail: providerDetail(check) };
+      continue;
+    }
+    delete task.preflight_failure;
     task.attempt = { at: state.checked_at }; task.status = 'submitting';
     await persist(state); // A failed/ambiguous acknowledgement prevents the POST.
     try {

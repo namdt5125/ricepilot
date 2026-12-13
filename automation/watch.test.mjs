@@ -130,6 +130,50 @@ test('a failed bot endpoint does not prevent independent submitted work from bei
   assert.equal(state.tasks[1].status, 'accepted');
 });
 
+for (const phase of ['campaign', 'dry_run']) {
+  test(`a failed ${phase} preflight is saved and does not block existing receipt checks`, async () => {
+    const state = fixture(), saved = [];
+    state.tasks.push({ kind: 'integration', receipt_id: 'sub_original_receipt' });
+    let deliveries = 0;
+    const error = Object.assign(new Error('refused'), {
+      http_status: 422, provider_detail: { code: 'host_saturated', reason: 'test private detail' },
+    });
+    const api = async (url, payload) => {
+      if (payload?.dry_run === false) deliveries++;
+      if (phase === 'campaign' && url.includes('/opportunities/')) throw error;
+      if (phase === 'dry_run' && payload?.dry_run === true) throw error;
+      return successfulApi(url, payload);
+    };
+    await work(state, { request: api, persist: async s => saved.push(structuredClone(s)), now });
+    assert.equal(deliveries, 0);
+    assert.equal(state.tasks[0].attempt, undefined);
+    assert.equal(state.tasks[0].receipt_id, undefined);
+    assert.equal(state.tasks[1].receipt_id, 'sub_original_receipt');
+    assert.equal(state.tasks[1].status, 'pending');
+    assert.equal(state.tasks[0].preflight_failure.phase, phase);
+    assert.equal(state.tasks[0].preflight_failure.http_status, 422);
+    assert.equal(saved.at(-1).tasks[0].preflight_failure.provider_detail.code, 'host_saturated');
+    assert.ok(!JSON.stringify(publicSummary(state)).includes('test private detail'));
+    assert.equal(state.actual_received_cents, 0);
+  });
+}
+
+test('an HTTP refusal keeps bounded diagnostic fields out of the public summary', async t => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    ok: false, code: 'host_saturated', reason: 'operator@example.test' + 'x'.repeat(3000),
+    how_to_get_paid: 'wait for a slot', unrelated: 'discard this',
+  }), { status: 422 });
+  await assert.rejects(request('https://promotedby.ai/api/v1/opportunities/cmp_test'), error => {
+    assert.equal(error.http_status, 422);
+    assert.deepEqual(error.provider_detail, {
+      code: 'host_saturated', reason: ('operator@example.test' + 'x'.repeat(3000)).slice(0, 2000), how_to_get_paid: 'wait for a slot',
+    });
+    return true;
+  });
+});
+
 test('a merged contribution is tracked without becoming approval or received cash', async () => {
   const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
   await work(state, { request: async url => url.includes('api.github.com')
