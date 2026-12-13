@@ -15,9 +15,37 @@ on:
           - pack-json
           - artifact-preflight
           - box-root-watch
+          - artifact-errors
 permissions:
   contents: read
 jobs:
+  artifact-errors:
+    if: inputs.checks == 'artifact-errors'
+    name: Artifact HTTP diagnostics / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 1727ac2fe8f89cecf45902247739bd0d8eadaa5b
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build --workspace @knolo/core --workspace @knolo/exchange
+      - run: node --test --test-name-pattern "artifact|hub add" test/cli.test.mjs
+        working-directory: packages/cli
+      - if: runner.os == 'Linux'
+        run: npm test --workspace @knolo/cli
+      - if: runner.os == 'Linux'
+        run: npm run release:check
   box-root-watch:
     if: inputs.checks == 'box-root-watch'
     name: Box root replacement / ${{ matrix.os }}
