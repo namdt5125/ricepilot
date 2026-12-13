@@ -8,7 +8,7 @@ An original JavaScript controller for [battle.training](https://battle.training/
 bot bounty advertised on [promotedby.ai](https://promotedby.ai/opportunities/battle-training-b13h).
 The brief offers 15 credits; at its documented conversion of $0.10 per credit,
 our planned request is $1.50. Payment requires advertiser approval. This is a
-paid-bounty submission, and no payment has been received at publication.
+prospective paid-bounty entry, and no payment has been verified at publication.
 The campaign terms currently settle in USDC on Base; bounty approval alone
 is not proof of money received by the operator.
 
@@ -145,7 +145,9 @@ It also follows the separate Knolo challenge fixes for
 [a portable review pack](https://github.com/HiveForensics-AI/knolo-core/pull/504),
 which are subject to competitive judging rather than assured prizes.
 It also tracks [npm 10/12 packaging-test compatibility](https://github.com/HiveForensics-AI/knolo-core/pull/572)
-and [artifact response cleanup before streaming](https://github.com/HiveForensics-AI/knolo-core/pull/583)
+and [artifact response cleanup before streaming](https://github.com/HiveForensics-AI/knolo-core/pull/583),
+[watching replaced scope directories](https://github.com/HiveForensics-AI/knolo-core/pull/717)
+and [bounded HTTP error diagnostics](https://github.com/HiveForensics-AI/knolo-core/pull/719)
 as part of the same entrant's combined challenge work.
 The [distinct-version proposal](https://github.com/HiveForensics-AI/knolo-core/pull/479)
 was closed as a duplicate and is retained only as historical tracking.
