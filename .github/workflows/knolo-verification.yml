@@ -32,12 +32,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: namdt5125/knolo-core
-          ref: 61c432b92920e806f7e720216041b95a8109e550
+          ref: 5e4aa4a7b692e024226c2892c9b67b367e1b61af
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - run: npm ci
+      - run: npm run build --workspace @knolo/core --workspace @knolo/mcp
       - run: npm test --workspace @knolo/box
       - if: runner.os == 'Linux'
         run: npm run release:check
