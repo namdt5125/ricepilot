@@ -14,9 +14,35 @@ on:
           - review-pack
           - pack-json
           - artifact-preflight
+          - box-root-watch
 permissions:
   contents: read
 jobs:
+  box-root-watch:
+    if: inputs.checks == 'box-root-watch'
+    name: Box root replacement / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: 61c432b92920e806f7e720216041b95a8109e550
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm test --workspace @knolo/box
+      - if: runner.os == 'Linux'
+        run: npm run release:check
+      - if: runner.os == 'Linux'
+        run: npm run format:check:all
   artifact-preflight:
     if: inputs.checks == 'artifact-preflight'
     name: Artifact pre-stream cleanup / ${{ matrix.os }}
