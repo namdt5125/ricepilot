@@ -16,6 +16,7 @@ on:
           - artifact-preflight
           - box-root-watch
           - box-launch
+          - box-launch-macos
           - artifact-errors
 permissions:
   contents: read
@@ -48,7 +49,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: npm run release:check
   box-launch:
-    if: inputs.checks == 'box-launch'
+    if: inputs.checks == 'box-launch' || inputs.checks == 'box-launch-macos'
     name: Box MCP launcher lifecycle / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -56,7 +57,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-15]
+        os: ${{ fromJSON(inputs.checks == 'box-launch-macos' && '["macos-15-intel"]' || '["ubuntu-24.04","windows-2022","macos-15"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
