@@ -15,6 +15,7 @@ on:
           - pack-json
           - artifact-preflight
           - box-root-watch
+          - box-launch
           - artifact-errors
 permissions:
   contents: read
@@ -46,6 +47,35 @@ jobs:
         run: npm test --workspace @knolo/cli
       - if: runner.os == 'Linux'
         run: npm run release:check
+  box-launch:
+    if: inputs.checks == 'box-launch'
+    name: Box MCP launcher lifecycle / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: b0239207586eca98acd2d0346fbea9df64ae7de1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build --workspace @knolo/core --workspace @knolo/mcp
+      - run: npm run build --workspace @knolo/box
+      - run: node --test packages/box/test/launch.test.mjs
+      - if: runner.os == 'Linux'
+        run: npm test --workspace @knolo/box
+      - if: runner.os == 'Linux'
+        run: npm run release:check
+      - if: runner.os == 'Linux'
+        run: npm run format:check:all
   box-root-watch:
     if: inputs.checks == 'box-root-watch'
     name: Box root replacement / ${{ matrix.os }}
