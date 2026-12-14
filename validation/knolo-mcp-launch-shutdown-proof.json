@@ -1,0 +1,60 @@
+{
+  "checked_at": "2026-12-14T18:57:00.626Z",
+  "node": "v26.14.0",
+  "platform": "linux",
+  "source_head": "b0239207586eca98acd2d0346fbea9df64ae7de1",
+  "base": "5ae1761ceeced16a68453f5b65e2022299cf0947",
+  "public_pack_sha256": "2ad842454b3ddb849fe90c00704ddc939114bb51a696fb3e30c2de76a4f3af9a",
+  "transport": "local stdio",
+  "configuration": "public image and local audit directory; no HTTP or model endpoint configured",
+  "results": [
+    {
+      "label": "before",
+      "signal": "SIGTERM",
+      "server": "knolo",
+      "initialize_ok": true,
+      "status_ok": true,
+      "search_hits": 1,
+      "receipt_count": 1,
+      "parent_exit_code": null,
+      "parent_exit_signal": "SIGTERM",
+      "child_alive_after_parent_exit": true
+    },
+    {
+      "label": "after",
+      "signal": "SIGTERM",
+      "server": "knolo",
+      "initialize_ok": true,
+      "status_ok": true,
+      "search_hits": 1,
+      "receipt_count": 1,
+      "parent_exit_code": 1,
+      "parent_exit_signal": null,
+      "child_alive_after_parent_exit": false
+    },
+    {
+      "label": "before",
+      "signal": "SIGINT",
+      "server": "knolo",
+      "initialize_ok": true,
+      "status_ok": true,
+      "search_hits": 1,
+      "receipt_count": 1,
+      "parent_exit_code": null,
+      "parent_exit_signal": "SIGINT",
+      "child_alive_after_parent_exit": true
+    },
+    {
+      "label": "after",
+      "signal": "SIGINT",
+      "server": "knolo",
+      "initialize_ok": true,
+      "status_ok": true,
+      "search_hits": 1,
+      "receipt_count": 1,
+      "parent_exit_code": 1,
+      "parent_exit_signal": null,
+      "child_alive_after_parent_exit": false
+    }
+  ]
+}

@@ -163,3 +163,19 @@ The original success criterion is $1 actually received with no new cash spending
 The operator has since asked to continue to a $25 stop; the encrypted journal
 can set that cap independently of initial success. No cap permits spending.
 The operating window ends January 11, 2027 at 00:15 Asia/Ho_Chi_Minh.
+
+## Knolo launcher runtime evidence
+
+The separate [MCP launcher fix](https://github.com/HiveForensics-AI/knolo-core/pull/893)
+was also checked against the real Box CLI and MCP server on Linux, beyond its
+synthetic child-process regressions. [Recorded results](validation/knolo-mcp-launch-shutdown-proof.json)
+show successful MCP initialization, status and search (with a receipt), then a
+child left running before the patch and no surviving child after it, for both
+SIGINT and SIGTERM. This is technical evidence, not a prize or payment.
+
+To reproduce, use an isolated checkout of [QA revision 3d1f449](https://github.com/namdt5125/knolo-core/commit/3d1f44955346138623724624591da2cf6392df9b),
+run `npm ci` and `npm run build --workspace @knolo/mcp --workspace @knolo/box` there,
+then run `node validation/knolo-mcp-launch-shutdown.mjs /path/to/isolated-knolo-checkout`
+from this repository. The Linux-only driver temporarily replaces that checkout's
+compiled launcher and restores it in its cleanup; all mount configuration and
+audit records use a fresh temporary directory and the public review pack.
