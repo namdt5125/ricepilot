@@ -169,7 +169,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: namdt5125/knolo-core
-          ref: c382bbdb2cbbf4c9723a7f75a7dfaea4b15e7e06
+          ref: b5fa7b59f033d73b0ea43c5d4660b3c504ee9b9d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -278,7 +278,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: namdt5125/knolo-core
-          ref: f918280a4b9939af5dbdf6b173d810ba29acdea7
+          ref: b5fa7b59f033d73b0ea43c5d4660b3c504ee9b9d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
