@@ -148,6 +148,7 @@ It also tracks [npm 10/12 packaging-test compatibility](https://github.com/HiveF
 and [artifact response cleanup before streaming](https://github.com/HiveForensics-AI/knolo-core/pull/583),
 [watching replaced scope directories](https://github.com/HiveForensics-AI/knolo-core/pull/717)
 and [bounded HTTP error diagnostics](https://github.com/HiveForensics-AI/knolo-core/pull/719)
+and [MCP launcher shutdown](https://github.com/HiveForensics-AI/knolo-core/pull/893)
 as part of the same entrant's combined challenge work.
 The [distinct-version proposal](https://github.com/HiveForensics-AI/knolo-core/pull/479)
 was closed as a duplicate and is retained only as historical tracking.
