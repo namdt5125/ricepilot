@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-15T18:52:04.659332+00:00",
+  "integration": "5a3058e313c4cae4fa0b220fdc46e71528a53cf4",
+  "upstream": "c702f70",
+  "pull_requests": [
+    504,
+    893
+  ],
+  "node": "26.14.0",
+  "build_exit": 0,
+  "box_explicit_glob": {
+    "tests": 122,
+    "pass": 122,
+    "fail": 0
+  },
+  "full_npm_test": {
+    "exit": 0,
+    "tests": 1159,
+    "pass": 1158,
+    "fail": 0,
+    "skipped": 1,
+    "cancelled": 0
+  },
+  "money_received_cents": 0,
+  "new_cash_spent_cents": 0,
+  "cloud": {
+    "run": 49620184560,
+    "url": "https://github.com/namdt5125/ricepilot/actions/runs/49620184560",
+    "node": "20",
+    "conclusion": "success",
+    "checks": [
+      "locked install",
+      "release",
+      "format",
+      "Rust",
+      "npm tests",
+      "TrustBench",
+      "V5 smoke"
+    ]
+  }
+}
