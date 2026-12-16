@@ -18,9 +18,33 @@ on:
           - box-launch
           - box-launch-macos
           - artifact-errors
+          - code-test-discovery
 permissions:
   contents: read
 jobs:
+  code-test-discovery:
+    if: inputs.checks == 'code-test-discovery'
+    name: Code regression discovery / ${{ matrix.os }} / Node 20
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namdt5125/knolo-core
+          ref: a330ef29b67bd7c31b0344797f2ab9527f1d1576
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm test --workspace @knolo/code
+      - if: runner.os == 'Linux'
+        run: npm run release:check
   artifact-errors:
     if: inputs.checks == 'artifact-errors'
     name: Artifact HTTP diagnostics / ${{ matrix.os }}
