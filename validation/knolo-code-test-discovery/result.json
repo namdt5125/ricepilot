@@ -1,0 +1,56 @@
+{
+  "checked_at": "2026-12-16T12:48:33.506474+00:00",
+  "repository": "HiveForensics-AI/knolo-core",
+  "base": "38017cad515144efe2dc463a688fb1cc66290608",
+  "head": "a330ef29b67bd7c31b0344797f2ab9527f1d1576",
+  "change": "Use existing cross-platform test discovery runner in @knolo/code npm test",
+  "changed_files": [
+    "packages/code/package.json"
+  ],
+  "local": {
+    "os": "Linux",
+    "node": "26.14.0",
+    "npm_ci_exit": 0,
+    "baseline": {
+      "npm_test_exit": 0,
+      "tests": 20,
+      "pass": 20,
+      "fail": 0
+    },
+    "baseline_with_temporary_failure_in_pin_validation": {
+      "npm_test_exit": 0,
+      "failure_executed": false
+    },
+    "patched_with_same_temporary_failure": {
+      "npm_test_exit": 1,
+      "failure_executed": true
+    },
+    "patched_restored_original_test": {
+      "npm_test_exit": 0,
+      "tests": 23,
+      "pass": 23,
+      "fail": 0
+    },
+    "release_check_exit": 0
+  },
+  "temporary_test_mutation_restored": true,
+  "existing_regressions_now_included": [
+    "pin-validation.test.mjs",
+    "scan-validation.test.mjs",
+    "tools-validation.test.mjs"
+  ],
+  "cloud_run": 49797864162,
+  "cloud_status": "success",
+  "financial_status": "Contest contribution only; no award or verified payment",
+  "cloud_node": "20",
+  "cloud_os": [
+    "ubuntu-24.04",
+    "windows-2022",
+    "macos-15"
+  ],
+  "cloud_tests_per_os": {
+    "pass": 23,
+    "fail": 0
+  },
+  "pull_request": "https://github.com/HiveForensics-AI/knolo-core/pull/1314"
+}
