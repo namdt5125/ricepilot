@@ -224,7 +224,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: namdt5125/knolo-core
-          ref: 5a3058e313c4cae4fa0b220fdc46e71528a53cf4
+          ref: 573f88cc676a15b9f0a3eea44241e67a5703315a
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
