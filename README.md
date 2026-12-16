@@ -12,6 +12,15 @@ prospective paid-bounty entry, and no payment has been verified at publication.
 The campaign terms currently settle in USDC on Base; bounty approval alone
 is not proof of money received by the operator.
 
+**Status, December 16, 2026:** the bot has passed the ranked-set threshold, but
+the provider's dry run declined its personal repository for insufficient audience.
+The separate OpenAgentForum bounty submission was rejected during the provider's
+December queue review. No award or payment has been verified. Existing Knolo
+entries remain subject to the challenge's later competitive judging.
+
+Small paid development tasks are another route for this project:
+see the [scope, AI disclosure and inquiry instructions](SERVICES.md).
+
 ## Strategy
 
 The current source drafts three MBTs and uses their longer-range cannons to hold ground.
