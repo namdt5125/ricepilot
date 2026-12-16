@@ -244,9 +244,12 @@ test('the ephemeral GitHub read token never goes to bounty providers or unlisted
   await request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/893');
   assert.equal(calls[5].options.method, 'GET');
   assert.equal(calls[5].options.headers.Authorization, 'Bearer sentinel-read-token');
+  await request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/1314');
+  assert.equal(calls[6].options.method, 'GET');
+  assert.equal(calls[6].options.headers.Authorization, 'Bearer sentinel-read-token');
   await request('https://api.battle.training/api/bots/ricepilot-zc');
   await request('https://promotedby.ai/api/v1/submissions', { dry_run: true });
-  for (const call of calls.slice(6)) assert.equal(call.options.headers.Authorization, undefined);
+  for (const call of calls.slice(7)) assert.equal(call.options.headers.Authorization, undefined);
   const count = calls.length;
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/504', { body: 'refuse' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/other/repo/pulls/1'), /Unsupported origin/);
@@ -285,6 +288,7 @@ test('challenge summaries exclude private fields and challenge endpoints reject 
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/717', { message: 'never send' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/719', { message: 'never send' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/893', { message: 'never send' }), /Read-only/);
+  await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/1314', { message: 'never send' }), /Read-only/);
   await assert.rejects(request('https://api.github.com/repos/HiveForensics-AI/knolo-core/pulls/399'), /Unsupported origin/);
 });
 
@@ -309,7 +313,7 @@ test('three challenge PRs remain independent read-only evidence without invented
   assert.ok(!JSON.stringify(state).includes('discard prose'));
 });
 
-test('all fourteen slow PR reads start together and pending payment still gets checked', async () => {
+test('all fifteen slow PR reads start together and pending payment still gets checked', async () => {
   const state = fixture(); state.tasks = [{ kind: 'integration', receipt_id: 'sub_private_receipt' }];
   state.challenge = {}; state.challenge_followup = {}; state.challenge_merge = {};
   state.challenge_publish = { contact: 'private@example.test' };
@@ -329,7 +333,7 @@ test('all fourteen slow PR reads start together and pending payment still gets c
     started.push(url); await gate;
     return { state: 'open', head: { sha: 'd'.repeat(40) } };
   }, persist: async () => {}, now });
-  try { assert.equal(new Set(started).size, 14); }
+  try { assert.equal(new Set(started).size, 15); }
   finally { release(); await pending; }
   assert.equal(state.tasks[0].status, 'pending');
   assert.equal(state.actual_received_cents, 0);
@@ -347,6 +351,9 @@ test('all fourteen slow PR reads start together and pending payment still gets c
   assert.equal(state.challenge_mcp_launch.state, 'open');
   assert.equal(state.challenge_mcp_launch.head, 'd'.repeat(40));
   state.challenge_mcp_launch.contact = 'private@example.test';
+  assert.equal(state.challenge_code_tests.state, 'open');
+  assert.equal(state.challenge_code_tests.head, 'd'.repeat(40));
+  state.challenge_code_tests.contact = 'private@example.test';
   assert.ok(!JSON.stringify(publicSummary(state)).includes('private@example.test'));
   assert.equal(state.tasks.length, 1);
 });
