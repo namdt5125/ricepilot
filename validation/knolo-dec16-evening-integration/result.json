@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-16T13:02:11.072227+00:00",
+  "repository": "HiveForensics-AI/knolo-core",
+  "upstream": "38017cad515144efe2dc463a688fb1cc66290608",
+  "qa_head": "573f88cc676a15b9f0a3eea44241e67a5703315a",
+  "source_heads": {
+    "PR504": "06b9ce75f3153b8f618309b3fb0b5bf5118b945f",
+    "PR893": "b0239207586eca98acd2d0346fbea9df64ae7de1",
+    "PR1314": "a330ef29b67bd7c31b0344797f2ab9527f1d1576"
+  },
+  "all_source_pins_verified_ancestors": true,
+  "cloud_run": 49801427768,
+  "conclusion": "success",
+  "node": "20",
+  "os": "ubuntu-24.04",
+  "checks": [
+    "release:check",
+    "format:check:all",
+    "test:rust",
+    "npm test",
+    "trustbench:test",
+    "smoke:v5"
+  ],
+  "financial_status": "Contest participation only; no prize or verified payment"
+}

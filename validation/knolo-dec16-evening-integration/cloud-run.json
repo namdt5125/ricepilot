@@ -1,0 +1,241 @@
+{
+  "conclusion": "success",
+  "headSha": "b0ae67b7695d1894b2037d39b261499301058007",
+  "jobs": [
+    {
+      "completedAt": "2026-12-16T13:00:24Z",
+      "conclusion": "success",
+      "databaseId": 153434315150,
+      "name": "Current upstream plus active contributions / full test gate",
+      "startedAt": "2026-12-16T12:54:42Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-16T12:54:44Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-16T12:54:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:54:45Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-16T12:54:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:54:49Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-node@v4",
+          "number": 3,
+          "startedAt": "2026-12-16T12:54:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:54:52Z",
+          "conclusion": "success",
+          "name": "Run dtolnay/rust-toolchain@stable",
+          "number": 4,
+          "startedAt": "2026-12-16T12:54:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:55:08Z",
+          "conclusion": "success",
+          "name": "Run npm ci",
+          "number": 5,
+          "startedAt": "2026-12-16T12:54:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:56:02Z",
+          "conclusion": "success",
+          "name": "Run npm run release:check",
+          "number": 6,
+          "startedAt": "2026-12-16T12:55:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:56:08Z",
+          "conclusion": "success",
+          "name": "Run npm run format:check:all",
+          "number": 7,
+          "startedAt": "2026-12-16T12:56:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T12:56:19Z",
+          "conclusion": "success",
+          "name": "Run npm run test:rust",
+          "number": 8,
+          "startedAt": "2026-12-16T12:56:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T13:00:13Z",
+          "conclusion": "success",
+          "name": "Run npm test",
+          "number": 9,
+          "startedAt": "2026-12-16T12:56:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T13:00:17Z",
+          "conclusion": "success",
+          "name": "Run npm run trustbench:test",
+          "number": 10,
+          "startedAt": "2026-12-16T13:00:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T13:00:21Z",
+          "conclusion": "success",
+          "name": "Run npm run smoke:v5",
+          "number": 11,
+          "startedAt": "2026-12-16T13:00:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T13:00:21Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@v4",
+          "number": 21,
+          "startedAt": "2026-12-16T13:00:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T13:00:21Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 22,
+          "startedAt": "2026-12-16T13:00:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-16T13:00:21Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "startedAt": "2026-12-16T13:00:21Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434315150"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434317511,
+      "name": "Node 20 / audit staging / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434317511"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434317685,
+      "name": "Code regression discovery / ${{ matrix.os }} / Node 20",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434317685"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434317819,
+      "name": "Pack compatibility / Node ${{ matrix.node }} / npm ${{ matrix.npm }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434317819"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434317925,
+      "name": "Artifact HTTP diagnostics / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434317925"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434317954,
+      "name": "Artifact pre-stream cleanup / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434317954"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434318080,
+      "name": "Box MCP launcher lifecycle / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434318080"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434318508,
+      "name": "${{ matrix.os }} / ${{ matrix.source }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434318508"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434318513,
+      "name": "Node 20 / consumer suites / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434318513"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434318831,
+      "name": "Node 20 / portable review pack / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434318831"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434318852,
+      "name": "Box root replacement / ${{ matrix.os }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434318852"
+    },
+    {
+      "completedAt": "2026-12-16T12:54:39Z",
+      "conclusion": "skipped",
+      "databaseId": 153434319486,
+      "name": "Node 20 / ${{ matrix.source }}",
+      "startedAt": "2026-12-16T12:54:39Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768/job/153434319486"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/namdt5125/ricepilot/actions/runs/49801427768"
+}

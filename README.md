@@ -66,7 +66,7 @@ The [V2 source](validation/controller-v2.js) preserves the historical comparison
 
 Active `v3-friendly-lanes` (`ver_ad5411b21c2e`) passed server smoke tests on
 nature, city and bridge maps with no failures, exceptions or timeouts and a
-peak per-tick budget of one interrupt unit. It is queued for ranked matches.
+peak per-tick budget of one interrupt unit. It continues to play ranked matches.
 
 ## V2 local validation, 2026-12-11
 
@@ -158,6 +158,7 @@ and [artifact response cleanup before streaming](https://github.com/HiveForensic
 [watching replaced scope directories](https://github.com/HiveForensics-AI/knolo-core/pull/717)
 and [bounded HTTP error diagnostics](https://github.com/HiveForensics-AI/knolo-core/pull/719)
 and [MCP launcher shutdown](https://github.com/HiveForensics-AI/knolo-core/pull/893)
+and [Code regression test discovery](https://github.com/HiveForensics-AI/knolo-core/pull/1314)
 as part of the same entrant's combined challenge work.
 The [distinct-version proposal](https://github.com/HiveForensics-AI/knolo-core/pull/479)
 was closed as a duplicate and is retained only as historical tracking.
@@ -172,6 +173,13 @@ The original success criterion is $1 actually received with no new cash spending
 The operator has since asked to continue to a $25 stop; the encrypted journal
 can set that cap independently of initial success. No cap permits spending.
 The operating window ends January 11, 2027 at 00:15 Asia/Ho_Chi_Minh.
+
+On December 16, upstream `38017ca` plus the three active contributions
+(504, 893 and 1314) passed the full Node 20 verification workflow:
+release, formatting, Rust, npm tests, TrustBench and V5 smoke checks.
+[Integration evidence](validation/knolo-dec16-evening-integration/result.json)
+records the exact source pins and successful run. Code's test command also
+[passed 23 tests on Linux, Windows and macOS](validation/knolo-code-test-discovery/result.json).
 
 ## Knolo launcher runtime evidence
 
