@@ -83,7 +83,7 @@
   "tasks": [
     {
       "kind": "bot",
-      "status": "submitting"
+      "status": "pending"
     },
     {
       "kind": "integration",
